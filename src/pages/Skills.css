@@ -1,0 +1,72 @@
+.skills-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: linear-gradient(180deg, #0f172a 0%, #111827 100%);
+  color: #f8fafc;
+}
+
+.skills-card {
+  width: min(100%, 900px);
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 24px;
+  box-shadow: 0 40px 90px rgba(15, 23, 42, 0.3);
+  padding: 40px;
+}
+
+.skills-card h1 {
+  margin: 0 0 16px;
+  font-size: clamp(2.2rem, 2.5vw, 3rem);
+  letter-spacing: -0.04em;
+}
+
+.skills-intro {
+  margin: 0 0 28px;
+  color: #cbd5e1;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.skills-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.skills-table th,
+.skills-table td {
+  padding: 18px 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  text-align: left;
+}
+
+.skills-table th {
+  font-size: 1rem;
+  color: #e2e8f0;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.skills-table td {
+  font-size: 1rem;
+  color: #f8fafc;
+}
+
+.skills-table tr:hover {
+  background: rgba(148, 163, 184, 0.08);
+}
+
+@media (max-width: 640px) {
+  .skills-card {
+    padding: 24px;
+  }
+
+  .skills-table th,
+  .skills-table td {
+    padding: 14px 12px;
+  }
+}

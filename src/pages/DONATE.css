@@ -1,0 +1,850 @@
+/* ===== Donate Button (shared) ===== */
+.donate-btn {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+}
+
+.donate-btn:hover {
+  background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
+}
+
+/* ===== Donation Page Container ===== */
+.donate-page {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 0;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgb(22, 101, 0);
+  overflow: hidden;
+  position: relative;
+}
+
+.donate-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(90deg, #c0392b, #e74c3c, #e74c3c, #c0392b, #5ac63f, #34495e);
+  background-size: 200% 100%;
+  animation: gradientMove 3s ease infinite;
+}
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ===== Step Indicator ===== */
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0;
+  padding: 25px 40px;
+  background: linear-gradient(135deg, #a4a4a4 0%, #11218b 100%);
+  border-bottom: none;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.step-number {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: #3d3d3d;
+  color: #aaa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 16px;
+  transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.step.active .step-number {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white;
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
+}
+
+.step.completed .step-number {
+  background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+  color: white;
+}
+
+.step-label {
+  font-size: 13px;
+  color: #aaa;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.step.active .step-label {
+  color: #e74c3c;
+  font-weight: 700;
+}
+
+.step.completed .step-label {
+  color: #c0392b;
+}
+
+.step-line {
+  width: 80px;
+  height: 3px;
+  background: #3d3d3d;
+  margin: 0 10px;
+  margin-bottom: 25px;
+  position: relative;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.step-line::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #c0392b, #e74c3c);
+  transition: width 0.5s ease;
+}
+
+.step-line.filled::after {
+  width: 100%;
+}
+
+/* ===== Page Heading (Step 1) ===== */
+.donate-page h1 {
+  font-size: 1.4em;
+  font-weight: 800;
+  color: #1a1a1a;
+  text-align: center;
+  margin: 30px 30px 25px;
+  line-height: 1.4;
+}
+
+/* ===== Form Layout ===== */
+.donate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0 30px 30px;
+}
+
+/* ===== Form Labels ===== */
+.donate-form label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  color: #1a1a1a;
+  font-size: 0.9em;
+  gap: 8px;
+}
+
+/* ===== Inputs & Selects ===== */
+.donate-form input[type="text"],
+.donate-form input[type="email"],
+.donate-form input[type="number"],
+.donate-form select {
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 0.95em;
+  color: #1a1a1a;
+  background: #fafafa;
+  transition: all 0.3s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.donate-form input[type="text"]:hover,
+.donate-form input[type="email"]:hover,
+.donate-form input[type="number"]:hover,
+.donate-form select:hover {
+  border-color: #e74c3c;
+}
+
+.donate-form input[type="text"]:focus,
+.donate-form input[type="email"]:focus,
+.donate-form input[type="number"]:focus,
+.donate-form select:focus {
+  outline: none;
+  border-color: #e74c3c;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15);
+  background: #fff;
+}
+
+/* ===== Proceed Button ===== */
+.proceed-btn {
+  margin-top: 10px;
+  padding: 14px 28px;
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.1em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 100%;
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+}
+
+.proceed-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
+}
+
+/* ===== Payment Page (Step 2) ===== */
+.payment-page {
+  padding: 0;
+}
+
+.payment-header {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2c3e50 100%);
+  padding: 25px;
+  text-align: center;
+}
+
+.payment-header h2 {
+  color: #fff;
+  margin: 0;
+  font-size: 1.3em;
+  font-weight: 700;
+}
+
+/* ===== Donor Summary ===== */
+.donor-summary {
+  padding: 20px 25px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #eee;
+}
+
+.donor-summary h3 {
+  margin: 0 0 15px 0;
+  font-size: 1em;
+  color: #e74c3c;
+  font-weight: 700;
+}
+
+.donor-info-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.donor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 120px;
+}
+
+.field-label {
+  font-size: 0.75em;
+  color: #666;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.field-value {
+  font-size: 0.95em;
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+/* ===== Payment Form ===== */
+.payment-form {
+  padding: 25px;
+}
+
+.payment-section h3 {
+  margin: 0 0 20px 0;
+  font-size: 1.1em;
+  color: #1a1a1a;
+  font-weight: 700;
+}
+
+.payment-label {
+  display: block;
+  font-size: 0.9em;
+  color: #1a1a1a;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* ===== Amount Buttons ===== */
+.amount-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.amount-btn {
+  flex: 1;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  background: white;
+  font-size: 1em;
+  font-weight: 600;
+  color: #1a1a1a;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.amount-btn:hover {
+  border-color: #e74c3c;
+  background: #fff5f5;
+}
+
+.amount-btn.selected {
+  border-color: #e74c3c;
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+}
+
+.custom-amount-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 0.95em;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.custom-amount-input:focus {
+  outline: none;
+  border-color: #e74c3c;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15);
+}
+
+/* ===== Payment Mode Selector ===== */
+.payment-mode-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.payment-mode-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.9em;
+  font-weight: 500;
+}
+
+.payment-mode-option:hover {
+  border-color: #e74c3c;
+  background: #fff5f5;
+}
+
+.payment-mode-option.selected {
+  border-color: #e74c3c;
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+}
+
+.mode-icon {
+  font-size: 1.1em;
+}
+
+/* ===== QR Code Display ===== */
+.qr-code-display {
+  text-align: center;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.qr-code-display img {
+  width: 180px;
+  height: 180px;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.qr-code-display p {
+  margin: 10px 0 0 0;
+  font-size: 0.9em;
+  color: #e74c3c;
+  font-weight: 600;
+}
+
+/* ===== Card Details ===== */
+.card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.card-details input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 0.95em;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.card-details input:focus {
+  outline: none;
+  border-color: #e74c3c;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15);
+}
+
+.card-expiry-cvv {
+  display: flex;
+  gap: 12px;
+}
+
+.card-expiry-cvv input {
+  flex: 1;
+}
+
+/* ===== UPI Details ===== */
+.upi-details {
+  margin-bottom: 20px;
+}
+
+.upi-details input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 0.95em;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.upi-details input:focus {
+  outline: none;
+  border-color: #e74c3c;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15);
+}
+
+.upi-hint {
+  margin: 8px 0 0 0;
+  font-size: 0.8em;
+  color: #666;
+  font-style: italic;
+}
+
+/* ===== Net Banking Details ===== */
+.netbanking-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.netbanking-details input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 0.95em;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.netbanking-details input:focus {
+  outline: none;
+  border-color: #e74c3c;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15);
+}
+
+/* ===== Project Select ===== */
+.project-select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 0.95em;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.project-select:focus {
+  outline: none;
+  border-color: #e74c3c;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15);
+}
+
+/* ===== Button Group ===== */
+.button-group {
+  display: flex;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.button-group .back-btn {
+  flex: 1;
+  padding: 14px 24px;
+  background: white;
+  color: #1a1a1a;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.button-group .back-btn:hover {
+  border-color: #1a1a1a;
+  background: #f8f9fa;
+}
+
+/* ===== Donate Submit Button ===== */
+.donate-submit-btn {
+  flex: 2;
+  padding: 14px 28px;
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.1em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+}
+
+.donate-submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
+}
+
+.donate-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 600px) {
+  .donate-page {
+    margin: 15px 10px;
+    border-radius: 20px;
+  }
+
+  .donate-page h1 {
+    font-size: 1.2em;
+    margin: 25px 20px 20px;
+  }
+  
+  .step-indicator {
+    padding: 20px 15px;
+  }
+  
+  .step-number {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+  
+  .step-line {
+    width: 40px;
+    margin: 0 8px;
+    margin-bottom: 20px;
+  }
+  
+  .step-label {
+    font-size: 11px;
+  }
+  
+  .donate-form {
+    padding: 0 20px 25px;
+  }
+  
+  .amount-buttons {
+    flex-wrap: wrap;
+  }
+  
+  .amount-btn {
+    min-width: calc(50% - 5px);
+  }
+  
+  .button-group {
+    flex-direction: column;
+  }
+  
+  .donor-info-grid {
+    flex-direction: column;
+  }
+  
+  .donor-field {
+    min-width: 100%;
+  }
+}
+
+/* ===== Receipt Modal Overlay ===== */
+.receipt-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  box-sizing: border-box;
+  backdrop-filter: blur(5px);
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ===== Receipt Modal ===== */
+.receipt-modal {
+  background: white;
+  border-radius: 24px;
+  max-width: 450px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 80px rgba(231, 76, 60, 0.3);
+  animation: scaleIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ===== Receipt Header ===== */
+.receipt-header {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2c3e50 100%);
+  color: white;
+  padding: 30px 25px;
+  text-align: center;
+  border-radius: 24px 24px 0 0;
+}
+
+.receipt-header h2 {
+  margin: 0 0 8px 0;
+  font-size: 1.7em;
+  font-weight: 800;
+}
+
+.receipt-header p {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 0.9em;
+}
+
+.receipt-subtitle {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 18px;
+  background: rgba(231, 76, 60, 0.3);
+  border-radius: 25px;
+  font-weight: 700;
+  font-size: 0.85em;
+}
+
+/* ===== Receipt Body ===== */
+.receipt-body {
+  padding: 25px;
+}
+
+.receipt-number,
+.receipt-date {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.receipt-number span,
+.receipt-date span {
+  color: #666;
+  font-size: 0.85em;
+}
+
+.receipt-number strong,
+.receipt-date strong {
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+.receipt-body hr {
+  border: none;
+  border-top: 2px dashed #dee2e6;
+  margin: 20px 0;
+}
+
+.receipt-section {
+  margin-bottom: 20px;
+}
+
+.receipt-section h3 {
+  font-size: 1.05em;
+  color: #e74c3c;
+  margin: 0 0 12px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e9ecef;
+  font-weight: 700;
+}
+
+.receipt-section p {
+  margin: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9em;
+}
+
+.receipt-section p span {
+  color: #666;
+}
+
+.receipt-section p strong {
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+.receipt-section .amount {
+  font-size: 1.3em;
+  color: #e74c3c !important;
+  font-weight: 800 !important;
+}
+
+.receipt-section .status-paid {
+  color: #4f75f0 !important;
+  background: #d5f4e6;
+  padding: 4px 12px;
+  border-radius: 15px;
+  font-size: 0.8em;
+  font-weight: 700 !important;
+}
+
+.receipt-footer {
+  text-align: center;
+  padding: 15px 0;
+}
+
+.receipt-footer p {
+  margin: 6px 0;
+  color: #666;
+  font-size: 0.9em;
+}
+
+.receipt-footer p:first-child {
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+/* ===== Receipt Actions ===== */
+.receipt-actions {
+  display: flex;
+  gap: 12px;
+  padding: 0 25px 25px;
+  justify-content: center;
+}
+
+.download-btn {
+  flex: 1;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.95em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.download-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
+}
+
+.close-btn {
+  padding: 14px 24px;
+  background: #f8f9fa;
+  color: #1a1a1a;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 0.95em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+  background: #e9ecef;
+}
+
+/* ===== Responsive for Receipt ===== */
+@media (max-width: 500px) {
+  .receipt-actions {
+    flex-direction: column;
+  }
+  
+  .receipt-header {
+    padding: 25px 20px;
+  }
+  
+  .receipt-header h2 {
+    font-size: 1.5em;
+  }
+  
+  .receipt-body {
+    padding: 20px;
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "greeting": {
+    "examples": ["hello", "hi", "hey", "good morning"],
+    "response": "Welcome to Intentional Research Action Foundation (IRAF) . How can I assist you today?"
+  },
+  "donation": {
+    "examples": ["donate", "support", "help financially"],
+    "response": "You can support us by visiting the DONATE page. Every contribution helps us empower education and equality."
+  },
+  "education": {
+    "examples": ["education programs", "school support", "scholarships"],
+    "response": "Our education initiatives transform rural classrooms, provide scholarships, and nurture future-ready learners."
+  },
+  "healthcare": {
+    "examples": ["healthcare", "medical help", "hospital support"],
+    "response": "We provide healthcare support in underserved communities, ensuring access to medical facilities and awareness programs."
+  },
+  "mission": {
+    "examples": ["mission", "goal", "vision"],
+    "response": "Our mission is to create a just, sustainable, and equal world through education, healthcare, and community empowerment."
+  },
+  "volunteer": {
+    "examples": ["volunteer", "join", "help"],
+    "response": "We welcome volunteers! You can join us"
+  },
+   "default": {
+    "response": "I'm sorry, I couldn't understand your query. Could you please rephrase or ask about courses, fees, admission, or contact information?",
+    "examples": []
+  }
+}

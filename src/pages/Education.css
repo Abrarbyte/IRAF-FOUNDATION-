@@ -1,0 +1,253 @@
+/* ================= EDUCATION PAGE STYLES ================= */
+
+/* Hero Section */
+.education-page {
+  width: 100%;
+}
+
+.education-hero {
+  background: linear-gradient(135deg, #f7d779 0%, #ff96ed 100%);
+  padding: 60px 20px;
+  text-align: center;
+  color: rgb(4, 4, 4);
+}
+
+.education-hero h1 {
+  font-size: 3em;
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+.education-hero p {
+  max-width: 800px;
+  margin: 0 auto 30px;
+  font-size: 1.1em;
+  line-height: 1.6;
+}
+
+.hero-image {
+  max-width: 1000px;
+  margin: 30px auto 0;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.hero-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Nurturing Section */
+.nurturing-section {
+  padding: 80px 20px;
+  background: #fff;
+}
+
+.nurturing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  align-items: center;
+}
+
+.nurturing-image img {
+  width: 100%;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.nurturing-content h2 {
+  font-size: 2em;
+  color: #1565c0;
+  margin-bottom: 20px;
+}
+
+.nurturing-content p {
+  font-size: 1.05em;
+  line-height: 1.8;
+  color: #555;
+}
+
+/* Impact Section */
+.impact-section {
+  padding: 80px 20px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.impact-section h2 {
+  text-align: center;
+  font-size: 2.5em;
+  color: #1565c0;
+  margin-bottom: 15px;
+}
+
+.impact-subtext {
+  text-align: center;
+  font-size: 1.1em;
+  color: #666;
+  max-width: 700px;
+  margin: 0 auto 50px;
+}
+
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 25px;
+  margin-top: 40px;
+}
+
+.impact-card {
+  background: white;
+  padding: 30px 20px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.impact-card:hover {
+  transform: translateY(-5px);
+}
+
+.impact-card h3 {
+  font-size: 2.5em;
+  color: #1565c0;
+  margin-bottom: 10px;
+}
+
+.impact-card p {
+  font-size: 0.95em;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* Programmes Section */
+.programmes-section {
+  padding: 80px 20px;
+  background: #fff;
+}
+
+.programmes-section h2 {
+  text-align: center;
+  font-size: 2.5em;
+  color: #1565c0;
+  margin-bottom: 50px;
+}
+
+.programme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 30px;
+}
+
+.programme-card {
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.programme-card:hover {
+  transform: translateY(-5px);
+}
+
+.programme-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.programme-card h4 {
+  font-size: 1.3em;
+  color: #1565c0;
+  padding: 20px 20px 10px;
+  margin: 0;
+}
+
+.programme-card p {
+  font-size: 0.95em;
+  color: #666;
+  line-height: 1.6;
+  padding: 0 20px 20px;
+  margin: 0;
+}
+
+/* Stories Section */
+.stories-section {
+  padding: 80px 20px;
+  background: #f8f9fa;
+}
+
+.stories-section h2 {
+  text-align: center;
+  font-size: 2.5em;
+  color: #1565c0;
+  margin-bottom: 50px;
+}
+
+.stories-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  align-items: center;
+}
+
+.stories-image img {
+  width: 100%;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.stories-content h3 {
+  font-size: 1.8em;
+  color: #1565c0;
+  margin-bottom: 20px;
+}
+
+.stories-content p {
+  font-size: 1.05em;
+  line-height: 1.8;
+  color: #555;
+  margin-bottom: 15px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .education-hero h1 {
+    font-size: 2em;
+  }
+  
+  .nurturing-grid,
+  .stories-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  
+  .impact-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .programme-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .impact-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .impact-card h3 {
+    font-size: 2em;
+  }
+}
