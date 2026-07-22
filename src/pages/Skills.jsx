@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import "./Skills.css";
 
 const skills = [
@@ -15,6 +16,24 @@ const skills = [
 ];
 
 const Skills = () => {
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const paypalUrl = "https://paypal.me/your-paypal-id";
+
+  useEffect(() => {
+    QRCode.toDataURL(paypalUrl, {
+      margin: 2,
+      width: 260,
+      color: {
+        dark: "#111827",
+        light: "#f8fafc"
+      }
+    })
+      .then(setQrDataUrl)
+      .catch((error) => {
+        console.error("PayPal QR generation failed:", error);
+      });
+  }, [paypalUrl]);
+
   return (
     <div className="skills-page">
       <div className="skills-card">
@@ -36,6 +55,19 @@ const Skills = () => {
             ))}
           </tbody>
         </table>
+
+        <div className="paypal-qr-card">
+          <h2>PayPal Donation QR</h2>
+          <p>Scan this QR code to open PayPal and donate directly.</p>
+          {qrDataUrl ? (
+            <img src={qrDataUrl} alt="PayPal QR Code" className="paypal-qr-image" />
+          ) : (
+            <div className="qr-loading">Generating PayPal QR code…</div>
+          )}
+          <p className="paypal-link">
+            Or open: <a href={paypalUrl} target="_blank" rel="noreferrer">{paypalUrl}</a>
+          </p>
+        </div>
       </div>
     </div>
   );
