@@ -696,22 +696,22 @@
   }
 
   /* Admissions Table */
-  /* .admissions-table, .course-details-table {
-    display: block; /* Make table block level */
-  /* overflow-x: auto; Enable horizontal scroll for table on small screens */
-  /* white-space: nowrap; Prevent content from wrapping inside cells */
-  /* -webkit-overflow-scrolling: touch; For smooth scrolling on iOS */
-  /* } */
-  */ .admissions-table thead,
+  /*
+  .admissions-table, .course-details-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admissions-table thead,
   .admissions-table tbody,
   .admissions-table th,
   .admissions-table td,
   .admissions-table tr {
     display: block;
-    /* Make table elements stack */
     width: auto;
-    /* Allow natural width */
   }
+  */
 
 }
 
