@@ -13,22 +13,21 @@ const Admin = () => {
 
   const fetchData = async () => {
     try {
-      // Try to fetch users
+      // Fetch users (placeholder — no auth system yet)
       const usersResponse = await fetch("/api/auth/users");
       const usersData = await usersResponse.json();
       if (usersData.success) {
         setUsers(usersData.users);
       }
 
-      // Try to fetch donations
+      // Fetch donations from MySQL via /api/donations
       const donationsResponse = await fetch("/api/donations");
       const donationsData = await donationsResponse.json();
       if (donationsData.success) {
-        setDonations(donationsData.donations);
+        setDonations(donationsData.data);
       }
     } catch (error) {
-      console.error("Error fetching data (MongoDB not connected):", error);
-      // Keep empty arrays - MongoDB is not available
+      console.error("Error fetching data:", error);
       setUsers([]);
       setDonations([]);
     } finally {
@@ -53,11 +52,11 @@ const Admin = () => {
         </Link>
       </div>
 
-      {/* MongoDB Status Notice */}
-      <div style={{ padding: "15px", background: "#fff3cd", border: "1px solid #ffc107", borderRadius: "5px", marginBottom: "20px" }}>
-        <p style={{ margin: 0, color: "#856404" }}>
-          <strong>Note:</strong> MongoDB database is not connected. User and donation data is not available. 
-          Connect MongoDB to enable admin features.
+      {/* MySQL Status Notice */}
+      <div style={{ padding: "15px", background: "#d4edda", border: "1px solid #28a745", borderRadius: "5px", marginBottom: "20px" }}>
+        <p style={{ margin: 0, color: "#155724" }}>
+          <strong>Database:</strong> Connected to MySQL (XAMPP). Donations are saved in the <code>donations</code> table.
+          Users section will populate once an authentication system is added.
         </p>
       </div>
 
@@ -161,15 +160,15 @@ const Admin = () => {
                 </tr>
               ) : (
                 donations.map((donation) => (
-                  <tr key={donation._id} style={{ borderBottom: "1px solid #ddd" }}>
-                    <td style={{ padding: "12px", fontFamily: "monospace" }}>{donation.receiptNumber}</td>
+                  <tr key={donation.id} style={{ borderBottom: "1px solid #ddd" }}>
+                    <td style={{ padding: "12px", fontFamily: "monospace" }}>{donation.receipt_number}</td>
                     <td style={{ padding: "12px" }}>{donation.name}</td>
                     <td style={{ padding: "12px" }}>{donation.email}</td>
                     <td style={{ padding: "12px", fontWeight: "bold", color: "#28a745" }}>
-                      {donation.donationAmount} {donation.currency}
+                      {donation.donation_amount} {donation.currency}
                     </td>
                     <td style={{ padding: "12px" }}>{donation.project}</td>
-                    <td style={{ padding: "12px" }}>{donation.paymentMethod}</td>
+                    <td style={{ padding: "12px" }}>{donation.payment_method}</td>
                     <td style={{ padding: "12px" }}>
                       <span style={{
                         padding: "4px 8px",
@@ -181,7 +180,7 @@ const Admin = () => {
                         {donation.status}
                       </span>
                     </td>
-                    <td style={{ padding: "12px" }}>{new Date(donation.donationDate).toLocaleDateString()}</td>
+                    <td style={{ padding: "12px" }}>{new Date(donation.created_at).toLocaleDateString()}</td>
                   </tr>
                 ))
               )}
@@ -203,7 +202,7 @@ const Admin = () => {
         <div style={{ padding: "20px", background: "#fff3e0", borderRadius: "10px", textAlign: "center" }}>
           <h3>💰 Total Amount</h3>
           <p style={{ fontSize: "36px", fontWeight: "bold", margin: "10px 0" }}>
-            {donations.reduce((sum, d) => sum + (d.donationAmount || 0), 0).toLocaleString()}
+            {donations.reduce((sum, d) => sum + (parseFloat(d.donation_amount) || 0), 0).toLocaleString()}
           </p>
         </div>
       </div>

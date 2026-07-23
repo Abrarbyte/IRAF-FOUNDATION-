@@ -93,7 +93,7 @@ function Header({ user, onLogout }) {
             <Link to="/Environment" className="dropdown-item">
               Environment
             </Link>
-            <Link to="/SustainableDevelopment" className="dropdown-item">
+            <Link to="/Development" className="dropdown-item">
               Development
             </Link>
            
@@ -121,11 +121,21 @@ function Header({ user, onLogout }) {
         <Link to="/DONATE" className="nav-item btn primary-btn">
           DONATE ❤️!
         </Link>
+        {!user && (
+          <>
+            <Link to="/login" className="nav-item">
+              Login
+            </Link>
+            <Link to="/signup" className="nav-item">
+              Sign Up
+            </Link>
+          </>
+        )}
         {user && (
           <button className="nav-item logout-btn" onClick={onLogout}>
             👤 {user.name} | Logout
           </button>
-        )}{" "}
+        )}
       </nav>
       <button className="hamburger-menu" onClick={toggleDrawer}>
         <span className="hamburger-icon"></span>
@@ -221,6 +231,21 @@ function Header({ user, onLogout }) {
         >
           DONATE ❤️!
         </Link>
+        {!user && (
+          <>
+            <Link to="/login" className="nav-item" onClick={closeDrawer}>
+              Login
+            </Link>
+            <Link to="/signup" className="nav-item" onClick={closeDrawer}>
+              Sign Up
+            </Link>
+          </>
+        )}
+        {user && (
+          <button className="nav-item logout-btn" onClick={() => { onLogout(); closeDrawer(); }}>
+            👤 {user.name} | Logout
+          </button>
+        )}
       </nav>
       {isDrawerOpen && (
         <div className="drawer-overlay" onClick={toggleDrawer}></div>

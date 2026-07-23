@@ -3,6 +3,7 @@ import mysql from 'mysql2';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import paymentRoutes from './routes/payments.js';
+import donationRoutes from './routes/donations.js';
 
 dotenv.config();
 
@@ -12,6 +13,14 @@ app.use(express.json());
 
 // Payment Routes
 app.use('/api/payments', paymentRoutes);
+
+// Donation Routes (for Admin and DONATE page)
+app.use('/api/donations', donationRoutes);
+
+// Auth placeholder (no auth system yet — returns empty list)
+app.get('/api/auth/users', (req, res) => {
+  res.json({ success: true, users: [] });
+});
 
 // XAMPP MySQL Configuration
 // Default XAMPP credentials: user='root', password='' (empty)
@@ -63,8 +72,8 @@ db.connect((err) => {
 app.get('/donations', (req, res) => {
   const sql = "SELECT * FROM donation ORDER BY created_at DESC";
   db.query(sql, (err, data) => {
-    if (err) return res.json(err);
-    return res.json(data);
+    if (err) return res.status(500).json({ success: false, message: err.message });
+    return res.json({ success: true, data: data });
   });
 });
 

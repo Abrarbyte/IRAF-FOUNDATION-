@@ -17,8 +17,9 @@ const loadRazorpayScript = () => {
 // Load PayPal script
 const loadPayPalScript = () => {
   return new Promise((resolve) => {
+    const clientId = import.meta.env.VITE_PAYPAL_CLIENT_ID || 'sb';
     const script = document.createElement("script");
-    script.src = "https://www.paypal.com/sdk/js?client-id=AT180wIxoMMvhxATh-A97RxJ1mFdTFNsAU4Vt2WrnpIeUm8lwInBeT_KCkJ2zxnm70grpIDt8fGDJwwi&currency=USD";
+    script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}&currency=USD`;
     script.async = true;
     script.onload = () => resolve(true);
     document.body.appendChild(script);
@@ -180,8 +181,8 @@ const DONATE = () => {
     };
     
     try {
-      // Save donation to MySQL database
-      const response = await fetch('http://localhost:5000/donations', {
+      // Save donation to MySQL database via API
+      const response = await fetch('/api/donations', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -238,7 +239,7 @@ const DONATE = () => {
       setPaymentLoading(true);
 
       // Create Razorpay order
-      const orderResponse = await fetch('http://localhost:5000/api/payments/razorpay/create-order', {
+      const orderResponse = await fetch('/api/payments/razorpay/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -259,7 +260,7 @@ const DONATE = () => {
 
       // Razorpay options
       const options = {
-        key: 'AT180wIxoMMvhxATh-A97RxJ1mFdTFNsAU4Vt2WrnpIeUm8lwInBeT_KCkJ2zxnm70grpIDt8fGDJwwi',
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: orderData.amount,
         currency: orderData.currency,
         name: 'Intentional Research Action Foundation (IRAF)',
@@ -272,7 +273,7 @@ const DONATE = () => {
         },
         handler: async (response) => {
           // Verify payment
-          const verifyResponse = await fetch('http://localhost:3000/api/payments/razorpay/verify-payment', {
+          const verifyResponse = await fetch('/api/payments/razorpay/verify-payment', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -343,7 +344,7 @@ const DONATE = () => {
       setPaymentLoading(true);
 
       // Create PayPal order
-      const orderResponse = await fetch('http://localhost:5000/api/payments/paypal/create-order', {
+      const orderResponse = await fetch('/api/payments/paypal/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -376,7 +377,7 @@ const DONATE = () => {
   const capturePayPalOrder = async (orderId) => {
     try {
       setPaymentLoading(true);
-      const captureResponse = await fetch('http://localhost:5000/api/payments/paypal/capture-order', {
+      const captureResponse = await fetch('/api/payments/paypal/capture-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ orderId })

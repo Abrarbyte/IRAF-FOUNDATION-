@@ -1,0 +1,123 @@
+/* ── Donate Page Styles ─────────────────────────────────────────── */
+
+.donate-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 40px;
+}
+
+.d-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.4;
+  transition: all 0.3s ease;
+}
+
+.d-step.active, .d-step.completed { opacity: 1; }
+
+.d-step-num {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  border: 2px solid var(--iraf-border);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.95rem;
+  background: #fff;
+  color: var(--iraf-muted);
+  transition: all 0.3s ease;
+}
+
+.d-step.active .d-step-num {
+  border-color: var(--iraf-green);
+  color: var(--iraf-green);
+  box-shadow: 0 0 0 4px rgba(0,153,117,0.15);
+}
+
+.d-step.completed .d-step-num {
+  background: var(--iraf-green);
+  border-color: var(--iraf-green);
+  color: #fff;
+}
+
+.d-step-label { font-size: 0.75rem; font-weight: 600; color: var(--iraf-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.d-step.active .d-step-label { color: var(--iraf-green); }
+
+.d-step-line {
+  flex: 1; height: 2px;
+  background: var(--iraf-border);
+  max-width: 80px;
+  transition: background 0.4s ease;
+}
+
+.d-step-line.filled { background: var(--iraf-green); }
+
+/* Amount buttons */
+.amount-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.amt-btn {
+  padding: 10px 20px;
+  border: 1.5px solid var(--iraf-border);
+  border-radius: 100px;
+  background: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  color: var(--iraf-text);
+}
+
+.amt-btn:hover { border-color: var(--iraf-green); color: var(--iraf-green); }
+.amt-btn.selected { background: var(--iraf-green); color: #fff; border-color: var(--iraf-green); }
+
+/* Payment methods */
+.payment-methods {
+  display: flex; flex-wrap: wrap; gap: 10px;
+}
+
+.pay-method {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 18px;
+  border: 1.5px solid var(--iraf-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 0.875rem; font-weight: 500;
+  background: #fff;
+  transition: all 0.25s ease;
+}
+
+.pay-method:hover { border-color: var(--iraf-green); }
+.pay-method.selected { border-color: var(--iraf-green); background: rgba(0,153,117,0.07); color: var(--iraf-green); font-weight: 700; }
+
+/* QR */
+.qr-img { max-width: 200px; border-radius: var(--radius-md); border: 1px solid var(--iraf-border); }
+
+/* Receipt */
+.receipt-check {
+  width: 72px; height: 72px;
+  background: var(--iraf-green);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; color: #fff;
+  margin: 0 auto;
+  animation: popIn 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28) both;
+}
+
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.receipt-box {
+  background: var(--iraf-bg);
+  border: 1px solid var(--iraf-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+@media (max-width: 576px) {
+  .d-step-line { max-width: 40px; }
+  .amt-btn { padding: 8px 14px; font-size: 0.82rem; }
+}

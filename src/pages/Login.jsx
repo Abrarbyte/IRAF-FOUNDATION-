@@ -3,11 +3,17 @@ import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 import logo from "../assets/images/IRAF05.png";
 
-const Login = ({ onLogin }) => {
+const Login = ({ user, onLogin }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
+
+  React.useEffect(() => {
+    if (user) {
+      navigate("/");
+    }
+  }, [user, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

@@ -1,0 +1,12 @@
+# Apache .htaccess — Clean URLs for IRAF PHP Project
+Options -Indexes
+
+RewriteEngine On
+RewriteBase /iraf/
+
+# Serve existing files/directories directly
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Route everything through index.php
+RewriteRule ^(.*)$ index.php?page=$1 [QSA,L]
