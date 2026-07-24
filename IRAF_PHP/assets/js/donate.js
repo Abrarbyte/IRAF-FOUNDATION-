@@ -1,7 +1,7 @@
 /**
  * IRAF Foundation — donate.js
  * jQuery + AJAX — 3-step donation wizard
- * Payment Gateway: Razorpay (Cards, UPI, NetBanking, Wallets)
+ * Payment Gateway: Razorpay Checkout (UPI / GPay / PhonePe / Paytm + Cards + NetBanking)
  */
 
 const currencyMap = {
@@ -89,10 +89,11 @@ $(function () {
     handleRazorpayTestMode(amount, project);
   });
 
-  /* ── Simulate Razorpay Test Mode Success ───────────────────────── */
-  $('#rzpSimulateSuccess').on('click', function () {
+  /* ── Simulate Razorpay UPI / Card Success ──────────────────────── */
+  $(document).on('click', '#rzpSimulateUpiSuccess, #rzpSimulateCardSuccess', function () {
+    const methodUsed = $(this).attr('id') === 'rzpSimulateUpiSuccess' ? 'Razorpay (UPI / GPay)' : 'Razorpay (Card)';
     $('#razorpayTestModal').modal('hide');
-    processDonation(activeTestOrder.amount, activeTestOrder.project, 'Razorpay');
+    processDonation(activeTestOrder.amount, activeTestOrder.project, methodUsed);
   });
 
   /* ── Download Receipt PDF ──────────────────────────────────────── */
@@ -141,7 +142,7 @@ function handleRazorpayTestMode(amount, project) {
           order_id: res.data.orderId,
           prefill: { name: donorData.name, email: donorData.email, contact: donorData.mobile },
           theme: { color: '#009975' },
-          handler: function () {
+          handler: function (response) {
             processDonation(amount, project, 'Razorpay');
           }
         };
@@ -235,7 +236,7 @@ function buildReceipt(amount, project, method) {
     donation: amount,
     currency: currencyMap[donorData.country] || 'INR',
     project:  'General Fund',
-    paymentMethod: 'Razorpay',
+    paymentMethod: method || 'Razorpay',
     status:   'Payment Received'
   };
 }

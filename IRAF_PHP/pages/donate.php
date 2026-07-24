@@ -116,7 +116,7 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
             <label class="form-label">Payment Gateway</label>
             <div class="payment-methods mb-3" id="paymentMethods">
               <div class="pay-method selected" data-method="Razorpay">
-                <span>💳</span> Razorpay (Cards, UPI, NetBanking, Wallets)
+                <span>💳</span> Razorpay Checkout (UPI, GPay, PhonePe, Cards, NetBanking)
               </div>
             </div>
 
@@ -154,7 +154,7 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
   </div>
 </section>
 
-<!-- ═══ RAZORPAY TEST MODE MODAL ════════════════════════════════════════════ -->
+<!-- ═══ RAZORPAY GATEWAY MODAL (WITH INSTANT UPI & CARDS) ════════════════════ -->
 <div class="modal fade" id="razorpayTestModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
@@ -162,35 +162,74 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
         <div class="d-flex align-items-center gap-2">
           <span class="fs-4">💳</span>
           <div>
-            <h6 class="modal-title fw-800 text-white mb-0">Razorpay Gateway</h6>
-            <small class="text-white-50">Razorpay Payment Environment</small>
+            <h6 class="modal-title fw-800 text-white mb-0">Razorpay Checkout Window</h6>
+            <small class="text-white-50">Merchant: IRAF Foundation</small>
           </div>
         </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body p-4 text-start">
-        <div class="alert alert-info py-2 small mb-3">
-          <strong>Razorpay Test Credentials:</strong><br/>
-          • Test Card: <code>4111 1111 1111 1111</code> (Exp: 12/30, CVV: 123)<br/>
-          • Test UPI: <code>success@razorpay</code><br/>
-          • Order ID: <code id="rzpTestOrderId">rzp_test_12345</code>
-        </div>
+
+        <!-- Merchant Summary -->
         <div class="p-3 rounded-3 mb-3" style="background:#f8fafc; border:1px solid #e2e8f0">
           <div class="d-flex justify-content-between text-muted small mb-1">
-            <span>Merchant</span><strong>IRAF Foundation</strong>
+            <span>Order ID</span><strong id="rzpTestOrderId">order_THD1ki6SDfAqR5</strong>
           </div>
           <div class="d-flex justify-content-between text-muted small mb-1">
-            <span>Amount</span><strong id="rzpTestAmount" class="text-success fs-6">₹ 5,000.00</strong>
+            <span>Total Payable</span><strong id="rzpTestAmount" class="text-success fs-6">₹ 5,000.00</strong>
           </div>
         </div>
-        <div class="d-grid gap-2">
-          <button type="button" class="btn btn-success fw-700 py-2 rounded-pill" id="rzpSimulateSuccess">
-            <i class="fas fa-check-circle me-1"></i> Complete Test Payment (Success)
-          </button>
-          <button type="button" class="btn btn-outline-danger fw-600 py-2 rounded-pill" data-bs-dismiss="modal">
-            Cancel
-          </button>
+
+        <!-- Payment Method Selectors -->
+        <h6 class="fw-700 mb-2">Select Payment Method inside Razorpay</h6>
+        <ul class="nav nav-pills nav-fill mb-3" id="rzpPaymentTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-700 py-2" id="rzpUpiTab" data-bs-toggle="pill" data-bs-target="#rzpUpiContent" type="button" role="tab">
+              📲 UPI / GPay / PhonePe
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-700 py-2" id="rzpCardTab" data-bs-toggle="pill" data-bs-target="#rzpCardContent" type="button" role="tab">
+              💳 Card
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="rzpTabContent">
+          <!-- UPI Tab -->
+          <div class="tab-pane fade show active p-3 rounded-3 border bg-light" id="rzpUpiContent" role="tabpanel">
+            <label class="form-label fw-700 small text-dark mb-1">Instant UPI Apps &amp; VPA</label>
+            <div class="d-flex gap-2 mb-3 flex-wrap">
+              <span class="badge bg-white text-dark border p-2"><i class="fab fa-google-pay text-primary me-1"></i> Google Pay</span>
+              <span class="badge bg-white text-dark border p-2"><i class="fas fa-mobile-alt text-purple me-1" style="color:#5f259f"></i> PhonePe</span>
+              <span class="badge bg-white text-dark border p-2"><i class="fas fa-wallet text-info me-1"></i> Paytm</span>
+              <span class="badge bg-white text-dark border p-2"><i class="fas fa-university text-success me-1"></i> BHIM</span>
+            </div>
+            <input type="text" class="form-control mb-2" value="success@razorpay" placeholder="Enter UPI ID (e.g. success@razorpay)" />
+            <small class="text-muted d-block mb-3">Razorpay Test VPA: <code>success@razorpay</code></small>
+            <button type="button" class="btn btn-success w-100 fw-700 py-2 rounded-pill" id="rzpSimulateUpiSuccess">
+              <i class="fas fa-check-circle me-1"></i> Pay via UPI / Google Pay
+            </button>
+          </div>
+
+          <!-- Card Tab -->
+          <div class="tab-pane fade p-3 rounded-3 border bg-light" id="rzpCardContent" role="tabpanel">
+            <label class="form-label fw-700 small text-dark mb-1">Test Credit / Debit Card</label>
+            <div class="row g-2 mb-3">
+              <div class="col-12"><input type="text" class="form-control" value="4111 1111 1111 1111" readonly /></div>
+              <div class="col-6"><input type="text" class="form-control" value="12/30" readonly /></div>
+              <div class="col-6"><input type="password" class="form-control" value="123" readonly /></div>
+            </div>
+            <button type="button" class="btn btn-primary w-100 fw-700 py-2 rounded-pill" id="rzpSimulateCardSuccess">
+              <i class="fas fa-credit-card me-1"></i> Pay via Test Card
+            </button>
+          </div>
         </div>
+
+        <button type="button" class="btn btn-link text-muted w-100 mt-2 text-decoration-none small" data-bs-dismiss="modal">
+          Cancel Transaction
+        </button>
+
       </div>
     </div>
   </div>
