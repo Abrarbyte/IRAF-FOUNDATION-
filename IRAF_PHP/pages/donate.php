@@ -117,12 +117,8 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
             <div class="payment-methods mb-3" id="paymentMethods">
               <?php
               $methods = [
-                ['id'=>'UPI',         'icon'=>'📲', 'label'=>'UPI / Google Pay / PhonePe'],
+                ['id'=>'UPI',         'icon'=>'📲', 'label'=>'UPI / Google Pay / PhonePe / Paytm'],
                 ['id'=>'Razorpay',    'icon'=>'💳', 'label'=>'Razorpay'],
-                ['id'=>'PayPal',      'icon'=>'🌐', 'label'=>'PayPal (Sandbox)'],
-                ['id'=>'QR Code',     'icon'=>'📱', 'label'=>'QR Code'],
-                ['id'=>'Credit Card', 'icon'=>'💳', 'label'=>'Credit Card'],
-                ['id'=>'Net Banking', 'icon'=>'🏦', 'label'=>'Net Banking'],
               ];
               foreach ($methods as $m): ?>
               <div class="pay-method <?= $m['id'] === 'UPI' ? 'selected' : '' ?>" data-method="<?= $m['id'] ?>">
@@ -142,29 +138,6 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
               </div>
               <input type="text" class="form-control" id="upiIdInput" placeholder="Enter UPI ID / VPA (e.g. name@okaxis, mobile@ybl, username@paytm)" value="donor@upi" />
               <small class="form-text text-muted mt-1 d-block">Enter any valid VPA / UPI ID to process instant payment.</small>
-            </div>
-
-            <!-- QR Code display -->
-            <div id="qrDisplay" class="text-center my-3" style="display:none">
-              <img src="<?= APP_URL ?>/assets/images/payment01.png" alt="QR Code" class="qr-img" />
-              <p class="text-muted small mt-2">Scan with any UPI app (Google Pay, PhonePe, Paytm) to pay</p>
-            </div>
-
-            <!-- Card details -->
-            <div id="cardDetails" style="display:none">
-              <div class="row g-3">
-                <div class="col-12"><input type="text" class="form-control" placeholder="Card Number (e.g. 4111 1111 1111 1111)" maxlength="19" value="4111 1111 1111 1111" /></div>
-                <div class="col-6"><input type="text" class="form-control" placeholder="MM/YY" maxlength="5" value="12/30" /></div>
-                <div class="col-6"><input type="password" class="form-control" placeholder="CVV" maxlength="4" value="123" /></div>
-              </div>
-            </div>
-
-            <!-- Net Banking -->
-            <div id="netBankingDetails" style="display:none">
-              <div class="row g-3">
-                <div class="col-6"><input type="text" class="form-control" placeholder="Bank Name" value="State Bank of India" /></div>
-                <div class="col-6"><input type="text" class="form-control" placeholder="Account Number" value="1234567890" /></div>
-              </div>
             </div>
 
             <div class="d-flex gap-3 mt-4">
@@ -209,8 +182,8 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
         <div class="d-flex align-items-center gap-2">
           <span class="fs-4">💳</span>
           <div>
-            <h6 class="modal-title fw-800 text-white mb-0">Razorpay Test Gateway</h6>
-            <small class="text-white-50">Simulated Test Mode Environment</small>
+            <h6 class="modal-title fw-800 text-white mb-0">Razorpay Gateway</h6>
+            <small class="text-white-50">Razorpay Payment Environment</small>
           </div>
         </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -235,47 +208,6 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
             <i class="fas fa-check-circle me-1"></i> Complete Test Payment (Success)
           </button>
           <button type="button" class="btn btn-outline-danger fw-600 py-2 rounded-pill" data-bs-dismiss="modal">
-            Cancel
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ PAYPAL SANDBOX TEST MODAL ═══════════════════════════════════════════ -->
-<div class="modal fade" id="paypalTestModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-      <div class="modal-header border-0 text-white p-3" style="background:#003087">
-        <div class="d-flex align-items-center gap-2">
-          <span class="fs-4">🌐</span>
-          <div>
-            <h6 class="modal-title fw-800 text-white mb-0">PayPal Sandbox Simulator</h6>
-            <small class="text-white-50">PayPal Developer Test Environment</small>
-          </div>
-        </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body p-4 text-start">
-        <div class="alert alert-warning py-2 small mb-3">
-          <strong>PayPal Sandbox Test Account:</strong><br/>
-          • Buyer: <code>sb-buyer@iraf.org</code><br/>
-          • Mode: <code>Sandbox Environment</code>
-        </div>
-        <div class="p-3 rounded-3 mb-3" style="background:#f8fafc; border:1px solid #e2e8f0">
-          <div class="d-flex justify-content-between text-muted small mb-1">
-            <span>Pay To</span><strong>IRAF Foundation (PayPal Sandbox)</strong>
-          </div>
-          <div class="d-flex justify-content-between text-muted small mb-1">
-            <span>Total Amount</span><strong id="paypalTestAmount" class="text-primary fs-6">$ 5,000.00 USD</strong>
-          </div>
-        </div>
-        <div class="d-grid gap-2">
-          <button type="button" class="btn btn-primary fw-700 py-2 rounded-pill" id="paypalSimulateSuccess" style="background:#0070ba; border-color:#0070ba">
-            <i class="fab fa-paypal me-1"></i> Pay Now with PayPal Sandbox
-          </button>
-          <button type="button" class="btn btn-outline-secondary fw-600 py-2 rounded-pill" data-bs-dismiss="modal">
             Cancel
           </button>
         </div>
