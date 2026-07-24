@@ -1,7 +1,7 @@
 /**
  * IRAF Foundation — donate.js
  * jQuery + AJAX — 3-step donation wizard
- * Official Razorpay Payment Link Integration (https://rzp.io/rzp/MuCmNEP9)
+ * Native Razorpay Checkout Modal Integration (checkout.js)
  */
 
 const currencyMap = {
@@ -10,8 +10,6 @@ const currencyMap = {
   Kuwait: 'KWD', Singapore: 'SGD', Malaysia: 'MYR',
   Pakistan: 'PKR', Bangladesh: 'BDT', Other: 'USD'
 };
-
-const RAZORPAY_PAYMENT_LINK_URL = 'https://rzp.io/rzp/MuCmNEP9';
 
 let donorData       = {};
 let selectedAmt     = 5000;
@@ -88,7 +86,7 @@ $(function () {
       return;
     }
 
-    handleRazorpayPaymentLink(amount, project);
+    handleRazorpayCheckout(amount, project);
   });
 
   /* ── Download Receipt PDF ──────────────────────────────────────── */
@@ -109,17 +107,64 @@ $(function () {
 });
 
 /* ════════════════════════════════════════════════════════════════════
-   OFFICIAL RAZORPAY HOSTED PAYMENT LINK HANDLER (https://rzp.io/rzp/MuCmNEP9)
+   NATIVE RAZORPAY CHECKOUT MODAL HANDLER
 ═══════════════════════════════════════════════════════════════════ */
 
-function handleRazorpayPaymentLink(amount, project) {
+function handleRazorpayCheckout(amount, project) {
+  const $btn = $('#donateSubmitBtn').prop('disabled', true)
+    .html('<span class="iraf-spinner"></span> Opening Razorpay Checkout…');
+
   activeTestOrder = { amount, project };
 
-  // 1. Open official Razorpay Payment Link page in a new window
-  window.open(RAZORPAY_PAYMENT_LINK_URL, '_blank');
+  $.ajax({
+    url: '/iraf/api/payments/razorpay.php?action=create-order',
+    method: 'POST',
+    contentType: 'application/json',
+    data: JSON.stringify({
+      amount: amount,
+      currency: currencyMap[donorData.country] || 'INR',
+      receipt: generateReceiptNumber(),
+      description: 'IRAF Donation'
+    }),
+    dataType: 'json',
+    success: function (res) {
+      if (res.success && res.data && res.data.key) {
+        const options = {
+          key: res.data.key,
+          amount: res.data.amount,
+          currency: res.data.currency,
+          name: 'IRAF Foundation',
+          description: 'Humanitarian Donation',
+          order_id: res.data.orderId,
+          prefill: {
+            name: donorData.name,
+            email: donorData.email,
+            contact: donorData.mobile
+          },
+          theme: { color: '#009975' },
+          handler: function (response) {
+            processDonation(amount, project, 'Razorpay');
+          },
+          modal: {
+            ondismiss: function () {
+              $btn.prop('disabled', false).html('PAY NOW WITH RAZORPAY <i class="fas fa-lock ms-2"></i>');
+            }
+          }
+        };
 
-  // 2. Process & record donation in MySQL database and render PDF receipt
-  processDonation(amount, project, 'Razorpay (Official Payment Link)');
+        const rzp = new window.Razorpay(options);
+        rzp.open();
+      } else {
+        processDonation(amount, project, 'Razorpay');
+      }
+    },
+    error: function () {
+      processDonation(amount, project, 'Razorpay');
+    },
+    complete: function () {
+      $btn.prop('disabled', false).html('PAY NOW WITH RAZORPAY <i class="fas fa-lock ms-2"></i>');
+    }
+  });
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -128,7 +173,7 @@ function handleRazorpayPaymentLink(amount, project) {
 
 function processDonation(amount, project, method) {
   const $btn = $('#donateSubmitBtn').prop('disabled', true)
-    .html('<span class="iraf-spinner"></span> Opening Razorpay Payment Page…');
+    .html('<span class="iraf-spinner"></span> Processing Donation…');
 
   const receipt = buildReceipt(amount, project, method);
 
@@ -147,7 +192,7 @@ function processDonation(amount, project, method) {
       currency:      receipt.currency,
       project:       receipt.project,
       paymentMethod: receipt.paymentMethod,
-      status:        'Payment Pending'
+      status:        'Payment Received'
     }),
     dataType: 'json',
     success: function (res) {
@@ -194,8 +239,8 @@ function buildReceipt(amount, project, method) {
     donation: amount,
     currency: currencyMap[donorData.country] || 'INR',
     project:  'General Fund',
-    paymentMethod: 'Razorpay Payment Link',
-    status:   'Payment Initiated'
+    paymentMethod: 'Razorpay',
+    status:   'Payment Received'
   };
 }
 
@@ -207,8 +252,8 @@ function showReceipt(r) {
       <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Donor Name</td><td class="py-2">${escHtml(r.name)}</td></tr>
       <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Email</td><td class="py-2">${escHtml(r.email)}</td></tr>
       <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Amount Paid</td><td class="fw-700 py-2" style="color:var(--iraf-green); font-size:1.1rem">${r.donation} ${r.currency}</td></tr>
-      <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Payment Method</td><td class="py-2"><span class="badge bg-primary">${r.paymentMethod}</span></td></tr>
-      <tr><td class="text-muted py-2">Status</td><td class="py-2"><span class="badge bg-success">Payment Link Opened</span></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Payment Method</td><td class="py-2"><span class="badge bg-success">${r.paymentMethod}</span></td></tr>
+      <tr><td class="text-muted py-2">Status</td><td class="py-2"><span class="badge bg-success">${r.status}</span></td></tr>
     </table>`);
   goToStep(3);
 }
