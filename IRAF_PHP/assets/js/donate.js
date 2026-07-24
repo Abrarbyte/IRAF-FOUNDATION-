@@ -1,7 +1,7 @@
 /**
  * IRAF Foundation — donate.js
  * jQuery + AJAX — 3-step donation wizard
- * Payment Gateways: UPI (GPay/PhonePe/Paytm/BHIM), Razorpay (Cards, UPI, NetBanking), QR Code
+ * Direct Razorpay Payment Gateway Integration
  */
 
 const currencyMap = {
@@ -13,7 +13,7 @@ const currencyMap = {
 
 let donorData       = {};
 let selectedAmt     = 5000;
-let selectedMethod  = 'UPI';
+let selectedMethod  = 'Razorpay';
 let receiptData     = {};
 let activeTestOrder = null;
 
@@ -23,9 +23,6 @@ $(function () {
   if (!$('script[src*="razorpay"]').length) {
     $('<script>').attr('src', 'https://checkout.razorpay.com/v1/checkout.js').appendTo('body');
   }
-
-  // Default: UPI details visible on step 2 load
-  $('#upiDetails').show();
 
   /* ── Amount selection ──────────────────────────────────────────── */
   $(document).on('click', '.amt-btn', function () {
@@ -41,17 +38,6 @@ $(function () {
       $('.amt-btn').removeClass('selected');
       selectedAmt = val;
     }
-  });
-
-  /* ── Payment method selector ───────────────────────────────────── */
-  $(document).on('click', '.pay-method', function () {
-    $('.pay-method').removeClass('selected');
-    $(this).addClass('selected');
-    selectedMethod = $(this).data('method');
-
-    $('#qrDisplay, #upiDetails').hide();
-    if (selectedMethod === 'UPI')     $('#upiDetails').fadeIn(200);
-    if (selectedMethod === 'QR Code') $('#qrDisplay').fadeIn(200);
   });
 
   /* ── Step 1: Donor form submission ─────────────────────────────── */
@@ -100,18 +86,13 @@ $(function () {
       return;
     }
 
-    if (selectedMethod === 'Razorpay') {
-      handleRazorpayTestMode(amount, project);
-    } else {
-      processDonation(amount, project, selectedMethod);
-    }
+    handleRazorpayTestMode(amount, project);
   });
 
-  /* ── Simulate Razorpay UPI / Card Success ──────────────────────── */
-  $(document).on('click', '#rzpSimulateUpiSuccess, #rzpSimulateCardSuccess', function () {
-    const methodUsed = $(this).attr('id') === 'rzpSimulateUpiSuccess' ? 'Razorpay (UPI / GPay)' : 'Razorpay (Card)';
+  /* ── Simulate Razorpay Success ─────────────────────────────────── */
+  $(document).on('click', '#rzpSimulateUpiSuccess', function () {
     $('#razorpayTestModal').modal('hide');
-    processDonation(activeTestOrder.amount, activeTestOrder.project, methodUsed);
+    processDonation(activeTestOrder.amount, activeTestOrder.project, 'Razorpay');
   });
 
   /* ── Download Receipt PDF ──────────────────────────────────────── */
@@ -121,15 +102,11 @@ $(function () {
 
   /* ── New Donation Reset ────────────────────────────────────────── */
   $('#newDonationBtn').on('click', function () {
-    donorData = {}; selectedAmt = 5000; selectedMethod = 'UPI'; receiptData = {};
+    donorData = {}; selectedAmt = 5000; selectedMethod = 'Razorpay'; receiptData = {};
     $('#donorForm')[0].reset();
     $('#paymentForm')[0].reset();
     $('.amt-btn').removeClass('selected');
     $('.amt-btn[data-amount="5000"]').addClass('selected');
-    $('.pay-method').removeClass('selected');
-    $('.pay-method[data-method="UPI"]').addClass('selected');
-    $('#upiDetails').show();
-    $('#qrDisplay').hide();
     goToStep(1);
   });
 
@@ -234,7 +211,7 @@ function processDonation(amount, project, method) {
       showReceipt(receipt);
     },
     complete: function () {
-      $btn.prop('disabled', false).html('DONATE NOW <i class="fas fa-heart ms-2"></i>');
+      $btn.prop('disabled', false).html('PAY NOW WITH RAZORPAY <i class="fas fa-lock ms-2"></i>');
     }
   });
 }
@@ -269,7 +246,7 @@ function buildReceipt(amount, project, method) {
     donation: amount,
     currency: currencyMap[donorData.country] || 'INR',
     project:  'General Fund',
-    paymentMethod: method || 'UPI',
+    paymentMethod: 'Razorpay',
     status:   'Payment Received'
   };
 }

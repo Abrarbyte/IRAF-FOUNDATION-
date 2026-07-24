@@ -98,7 +98,7 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
           </div>
 
           <h3 class="fw-800 mb-1">Payment Details</h3>
-          <p class="text-muted small mb-4">Select an amount and payment method.</p>
+          <p class="text-muted small mb-4">Select a donation amount and click to proceed with Razorpay.</p>
 
           <div id="paymentAlert" class="iraf-alert mb-3"></div>
 
@@ -112,47 +112,12 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
             </div>
             <input type="number" class="form-control mb-4" id="customAmount" placeholder="Or enter custom amount" min="1" />
 
-            <!-- Payment method -->
-            <label class="form-label">Payment Method</label>
-            <div class="payment-methods mb-3" id="paymentMethods">
-              <?php
-              $methods = [
-                ['id'=>'UPI',      'icon'=>'📲', 'label'=>'UPI / Google Pay / PhonePe / Paytm'],
-                ['id'=>'Razorpay', 'icon'=>'💳', 'label'=>'Razorpay Gateway'],
-                ['id'=>'QR Code',  'icon'=>'📱', 'label'=>'QR Code Scan'],
-              ];
-              foreach ($methods as $m): ?>
-              <div class="pay-method <?= $m['id'] === 'UPI' ? 'selected' : '' ?>" data-method="<?= $m['id'] ?>">
-                <span><?= $m['icon'] ?></span> <?= $m['label'] ?>
-              </div>
-              <?php endforeach; ?>
-            </div>
-
-            <!-- UPI details -->
-            <div id="upiDetails" class="my-3 p-3 rounded-3" style="background:#f8fafc; border:1.5px solid #e2e8f0">
-              <label class="form-label fw-700 text-dark mb-2">Instant UPI Payment</label>
-              <div class="d-flex gap-2 mb-3 flex-wrap">
-                <span class="badge bg-white text-dark border p-2"><i class="fab fa-google-pay text-primary me-1"></i> Google Pay</span>
-                <span class="badge bg-white text-dark border p-2"><i class="fas fa-mobile-alt me-1" style="color:#5f259f"></i> PhonePe</span>
-                <span class="badge bg-white text-dark border p-2"><i class="fas fa-wallet text-info me-1"></i> Paytm</span>
-                <span class="badge bg-white text-dark border p-2"><i class="fas fa-university text-success me-1"></i> BHIM UPI</span>
-              </div>
-              <input type="text" class="form-control" id="upiIdInput" placeholder="Enter UPI ID / VPA (e.g. name@okaxis, mobile@ybl, username@paytm)" value="donor@upi" />
-              <small class="form-text text-muted mt-1 d-block">Enter any valid VPA / UPI ID to process instant payment.</small>
-            </div>
-
-            <!-- QR Code display -->
-            <div id="qrDisplay" class="text-center my-3" style="display:none">
-              <img src="<?= APP_URL ?>/assets/images/payment01.png" alt="QR Code" class="qr-img" />
-              <p class="text-muted small mt-2">Scan with any UPI app (Google Pay, PhonePe, Paytm) to pay</p>
-            </div>
-
             <div class="d-flex gap-3 mt-4">
               <button type="button" class="btn btn-outline-secondary rounded-pill px-4" id="backToStep1Btn">
                 <i class="fas fa-arrow-left me-2"></i> Back
               </button>
               <button type="button" class="btn-iraf btn flex-fill" id="donateSubmitBtn">
-                DONATE NOW <i class="fas fa-heart ms-2"></i>
+                PAY NOW WITH RAZORPAY <i class="fas fa-lock ms-2"></i>
               </button>
             </div>
           </form>
@@ -181,7 +146,7 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
   </div>
 </section>
 
-<!-- ═══ RAZORPAY GATEWAY MODAL (WITH INSTANT UPI & CARDS) ════════════════════ -->
+<!-- ═══ RAZORPAY GATEWAY MODAL ════════════════════════════════════════════ -->
 <div class="modal fade" id="razorpayTestModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
@@ -207,55 +172,14 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
           </div>
         </div>
 
-        <!-- Payment Method Selectors -->
-        <h6 class="fw-700 mb-2">Select Payment Method inside Razorpay</h6>
-        <ul class="nav nav-pills nav-fill mb-3" id="rzpPaymentTabs" role="tablist">
-          <li class="nav-item" role="presentation">
-            <button class="nav-link active fw-700 py-2" id="rzpUpiTab" data-bs-toggle="pill" data-bs-target="#rzpUpiContent" type="button" role="tab">
-              📲 UPI / GPay / PhonePe
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button class="nav-link fw-700 py-2" id="rzpCardTab" data-bs-toggle="pill" data-bs-target="#rzpCardContent" type="button" role="tab">
-              💳 Card
-            </button>
-          </li>
-        </ul>
-
-        <div class="tab-content" id="rzpTabContent">
-          <!-- UPI Tab -->
-          <div class="tab-pane fade show active p-3 rounded-3 border bg-light" id="rzpUpiContent" role="tabpanel">
-            <label class="form-label fw-700 small text-dark mb-1">Instant UPI Apps &amp; VPA</label>
-            <div class="d-flex gap-2 mb-3 flex-wrap">
-              <span class="badge bg-white text-dark border p-2"><i class="fab fa-google-pay text-primary me-1"></i> Google Pay</span>
-              <span class="badge bg-white text-dark border p-2"><i class="fas fa-mobile-alt text-purple me-1" style="color:#5f259f"></i> PhonePe</span>
-              <span class="badge bg-white text-dark border p-2"><i class="fas fa-wallet text-info me-1"></i> Paytm</span>
-              <span class="badge bg-white text-dark border p-2"><i class="fas fa-university text-success me-1"></i> BHIM</span>
-            </div>
-            <input type="text" class="form-control mb-2" value="success@razorpay" placeholder="Enter UPI ID (e.g. success@razorpay)" />
-            <small class="text-muted d-block mb-3">Razorpay Test VPA: <code>success@razorpay</code></small>
-            <button type="button" class="btn btn-success w-100 fw-700 py-2 rounded-pill" id="rzpSimulateUpiSuccess">
-              <i class="fas fa-check-circle me-1"></i> Pay via UPI / Google Pay
-            </button>
-          </div>
-
-          <!-- Card Tab -->
-          <div class="tab-pane fade p-3 rounded-3 border bg-light" id="rzpCardContent" role="tabpanel">
-            <label class="form-label fw-700 small text-dark mb-1">Test Credit / Debit Card</label>
-            <div class="row g-2 mb-3">
-              <div class="col-12"><input type="text" class="form-control" value="4111 1111 1111 1111" readonly /></div>
-              <div class="col-6"><input type="text" class="form-control" value="12/30" readonly /></div>
-              <div class="col-6"><input type="password" class="form-control" value="123" readonly /></div>
-            </div>
-            <button type="button" class="btn btn-primary w-100 fw-700 py-2 rounded-pill" id="rzpSimulateCardSuccess">
-              <i class="fas fa-credit-card me-1"></i> Pay via Test Card
-            </button>
-          </div>
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-success fw-700 py-2 rounded-pill" id="rzpSimulateUpiSuccess">
+            <i class="fas fa-check-circle me-1"></i> Pay via Razorpay (Success)
+          </button>
+          <button type="button" class="btn btn-outline-secondary fw-600 py-2 rounded-pill" data-bs-dismiss="modal">
+            Cancel
+          </button>
         </div>
-
-        <button type="button" class="btn btn-link text-muted w-100 mt-2 text-decoration-none small" data-bs-dismiss="modal">
-          Cancel Transaction
-        </button>
 
       </div>
     </div>
