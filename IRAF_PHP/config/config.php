@@ -61,13 +61,13 @@ define('APP_ENV',     env('APP_ENV', 'development'));
 define('DB_HOST',     env('DB_HOST', 'localhost'));
 define('DB_PORT',     env('DB_PORT', '3306'));
 define('DB_USER',     env('DB_USER', 'root'));
-define('DB_PASS',     env('DB_PASS', 'DIAMOND1331'));
+define('DB_PASS',     env('DB_PASS', ''));
 define('DB_NAME',     env('DB_NAME', 'my_project'));
 define('DB_CHARSET',  env('DB_CHARSET', 'utf8mb4'));
 
 // ─── Payment Gateways ────────────────────────────────────────────────────────
-define('RAZORPAY_KEY_ID',     env('RAZORPAY_KEY_ID', 'your_razorpay_key_id'));
-define('RAZORPAY_KEY_SECRET', env('RAZORPAY_KEY_SECRET', 'your_razorpay_key_secret'));
+define('RAZORPAY_KEY_ID',     env('RAZORPAY_KEY_ID', 'rzp_test_THD07YAFj9lbhg'));
+define('RAZORPAY_KEY_SECRET', env('RAZORPAY_KEY_SECRET', '3QUlre22myBkgalcYH2T3jg3'));
 
 define('PAYPAL_CLIENT_ID',    env('PAYPAL_CLIENT_ID', 'your_paypal_client_id'));
 define('PAYPAL_SECRET',       env('PAYPAL_SECRET', 'your_paypal_secret'));
