@@ -66,8 +66,10 @@ define('DB_NAME',     env('DB_NAME', 'my_project'));
 define('DB_CHARSET',  env('DB_CHARSET', 'utf8mb4'));
 
 // ─── Payment Gateways ────────────────────────────────────────────────────────
-define('RAZORPAY_KEY_ID',     env('RAZORPAY_KEY_ID', 'rzp_test_THD07YAFj9lbhg'));
-define('RAZORPAY_KEY_SECRET', env('RAZORPAY_KEY_SECRET', '3QUlre22myBkgalcYH2T3jg3'));
+define('RAZORPAY_KEY_ID',           env('RAZORPAY_KEY_ID', 'rzp_test_THD07YAFj9lbhg'));
+define('RAZORPAY_KEY_SECRET',       env('RAZORPAY_KEY_SECRET', '3QUlre22myBkgalcYH2T3jg3'));
+define('RAZORPAY_PAYMENT_LINK_ID',  env('RAZORPAY_PAYMENT_LINK_ID', 'plink_THDTkfcG6wrimG'));
+define('RAZORPAY_PAYMENT_LINK_URL', env('RAZORPAY_PAYMENT_LINK_URL', 'https://rzp.io/rzp/MuCmNEP9'));
 
 define('PAYPAL_CLIENT_ID',    env('PAYPAL_CLIENT_ID', 'your_paypal_client_id'));
 define('PAYPAL_SECRET',       env('PAYPAL_SECRET', 'your_paypal_secret'));

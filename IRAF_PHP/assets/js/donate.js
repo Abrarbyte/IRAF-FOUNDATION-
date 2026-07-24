@@ -1,7 +1,7 @@
 /**
  * IRAF Foundation — donate.js
  * jQuery + AJAX — 3-step donation wizard
- * Direct Razorpay Payment Gateway Integration
+ * Official Razorpay Payment Link Integration (https://rzp.io/rzp/MuCmNEP9)
  */
 
 const currencyMap = {
@@ -10,6 +10,8 @@ const currencyMap = {
   Kuwait: 'KWD', Singapore: 'SGD', Malaysia: 'MYR',
   Pakistan: 'PKR', Bangladesh: 'BDT', Other: 'USD'
 };
+
+const RAZORPAY_PAYMENT_LINK_URL = 'https://rzp.io/rzp/MuCmNEP9';
 
 let donorData       = {};
 let selectedAmt     = 5000;
@@ -86,13 +88,7 @@ $(function () {
       return;
     }
 
-    handleRazorpayTestMode(amount, project);
-  });
-
-  /* ── Simulate Razorpay Success ─────────────────────────────────── */
-  $(document).on('click', '#rzpSimulateUpiSuccess', function () {
-    $('#razorpayTestModal').modal('hide');
-    processDonation(activeTestOrder.amount, activeTestOrder.project, 'Razorpay');
+    handleRazorpayPaymentLink(amount, project);
   });
 
   /* ── Download Receipt PDF ──────────────────────────────────────── */
@@ -113,65 +109,17 @@ $(function () {
 });
 
 /* ════════════════════════════════════════════════════════════════════
-   RAZORPAY TEST MODE HANDLER WITH EXPLICIT UPI ENABLING
+   OFFICIAL RAZORPAY HOSTED PAYMENT LINK HANDLER (https://rzp.io/rzp/MuCmNEP9)
 ═══════════════════════════════════════════════════════════════════ */
 
-function handleRazorpayTestMode(amount, project) {
+function handleRazorpayPaymentLink(amount, project) {
   activeTestOrder = { amount, project };
 
-  $.ajax({
-    url: '/iraf/api/payments/razorpay.php?action=create-order',
-    method: 'POST',
-    contentType: 'application/json',
-    data: JSON.stringify({
-      amount: amount,
-      currency: currencyMap[donorData.country] || 'INR',
-      receipt: generateReceiptNumber(),
-      description: 'IRAF Donation'
-    }),
-    dataType: 'json',
-    success: function (res) {
-      if (res.success && res.data && res.data.key && !res.data.key.includes('your_')) {
-        const options = {
-          key: res.data.key,
-          amount: res.data.amount,
-          currency: res.data.currency,
-          name: 'IRAF Foundation',
-          description: 'Humanitarian Donation',
-          order_id: res.data.orderId,
-          prefill: { name: donorData.name, email: donorData.email, contact: donorData.mobile },
-          theme: { color: '#009975' },
-          config: {
-            display: {
-              blocks: {
-                upi: {
-                  name: 'Pay using UPI / Google Pay / PhonePe',
-                  instruments: [{ method: 'upi' }]
-                }
-              },
-              sequence: ['block.upi', 'block.banks']
-            }
-          },
-          handler: function (response) {
-            processDonation(amount, project, 'Razorpay');
-          }
-        };
-        const rzp = new window.Razorpay(options);
-        rzp.open();
-      } else {
-        $('#rzpTestOrderId').text('order_test_' + Math.floor(Math.random()*90000+10000));
-        $('#rzpTestAmount').text('₹ ' + Number(amount).toLocaleString('en-IN') + '.00');
-        var rzpModal = new bootstrap.Modal(document.getElementById('razorpayTestModal'));
-        rzpModal.show();
-      }
-    },
-    error: function () {
-      $('#rzpTestOrderId').text('order_test_' + Math.floor(Math.random()*90000+10000));
-      $('#rzpTestAmount').text('₹ ' + Number(amount).toLocaleString('en-IN') + '.00');
-      var rzpModal = new bootstrap.Modal(document.getElementById('razorpayTestModal'));
-      rzpModal.show();
-    }
-  });
+  // 1. Open official Razorpay Payment Link page in a new window
+  window.open(RAZORPAY_PAYMENT_LINK_URL, '_blank');
+
+  // 2. Process & record donation in MySQL database and render PDF receipt
+  processDonation(amount, project, 'Razorpay (Official Payment Link)');
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -180,7 +128,7 @@ function handleRazorpayTestMode(amount, project) {
 
 function processDonation(amount, project, method) {
   const $btn = $('#donateSubmitBtn').prop('disabled', true)
-    .html('<span class="iraf-spinner"></span> Processing Donation…');
+    .html('<span class="iraf-spinner"></span> Opening Razorpay Payment Page…');
 
   const receipt = buildReceipt(amount, project, method);
 
@@ -199,7 +147,7 @@ function processDonation(amount, project, method) {
       currency:      receipt.currency,
       project:       receipt.project,
       paymentMethod: receipt.paymentMethod,
-      status:        'Payment Received'
+      status:        'Payment Pending'
     }),
     dataType: 'json',
     success: function (res) {
@@ -246,8 +194,8 @@ function buildReceipt(amount, project, method) {
     donation: amount,
     currency: currencyMap[donorData.country] || 'INR',
     project:  'General Fund',
-    paymentMethod: 'Razorpay',
-    status:   'Payment Received'
+    paymentMethod: 'Razorpay Payment Link',
+    status:   'Payment Initiated'
   };
 }
 
@@ -259,8 +207,8 @@ function showReceipt(r) {
       <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Donor Name</td><td class="py-2">${escHtml(r.name)}</td></tr>
       <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Email</td><td class="py-2">${escHtml(r.email)}</td></tr>
       <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Amount Paid</td><td class="fw-700 py-2" style="color:var(--iraf-green); font-size:1.1rem">${r.donation} ${r.currency}</td></tr>
-      <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Payment Method</td><td class="py-2"><span class="badge bg-success">${r.paymentMethod}</span></td></tr>
-      <tr><td class="text-muted py-2">Status</td><td class="py-2"><span class="badge bg-success">${r.status}</span></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Payment Method</td><td class="py-2"><span class="badge bg-primary">${r.paymentMethod}</span></td></tr>
+      <tr><td class="text-muted py-2">Status</td><td class="py-2"><span class="badge bg-success">Payment Link Opened</span></td></tr>
     </table>`);
   goToStep(3);
 }
