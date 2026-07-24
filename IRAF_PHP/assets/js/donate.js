@@ -1,7 +1,7 @@
 /**
  * IRAF Foundation — donate.js
  * jQuery + AJAX — 3-step donation wizard
- * Payment Gateway: Razorpay Checkout (UPI / GPay / PhonePe / Paytm + Cards + NetBanking)
+ * Payment Gateways: UPI (GPay/PhonePe/Paytm/BHIM), Razorpay (Cards, UPI, NetBanking), QR Code
  */
 
 const currencyMap = {
@@ -13,7 +13,7 @@ const currencyMap = {
 
 let donorData       = {};
 let selectedAmt     = 5000;
-let selectedMethod  = 'Razorpay';
+let selectedMethod  = 'UPI';
 let receiptData     = {};
 let activeTestOrder = null;
 
@@ -23,6 +23,9 @@ $(function () {
   if (!$('script[src*="razorpay"]').length) {
     $('<script>').attr('src', 'https://checkout.razorpay.com/v1/checkout.js').appendTo('body');
   }
+
+  // Default: UPI details visible on step 2 load
+  $('#upiDetails').show();
 
   /* ── Amount selection ──────────────────────────────────────────── */
   $(document).on('click', '.amt-btn', function () {
@@ -38,6 +41,17 @@ $(function () {
       $('.amt-btn').removeClass('selected');
       selectedAmt = val;
     }
+  });
+
+  /* ── Payment method selector ───────────────────────────────────── */
+  $(document).on('click', '.pay-method', function () {
+    $('.pay-method').removeClass('selected');
+    $(this).addClass('selected');
+    selectedMethod = $(this).data('method');
+
+    $('#qrDisplay, #upiDetails').hide();
+    if (selectedMethod === 'UPI')     $('#upiDetails').fadeIn(200);
+    if (selectedMethod === 'QR Code') $('#qrDisplay').fadeIn(200);
   });
 
   /* ── Step 1: Donor form submission ─────────────────────────────── */
@@ -86,7 +100,11 @@ $(function () {
       return;
     }
 
-    handleRazorpayTestMode(amount, project);
+    if (selectedMethod === 'Razorpay') {
+      handleRazorpayTestMode(amount, project);
+    } else {
+      processDonation(amount, project, selectedMethod);
+    }
   });
 
   /* ── Simulate Razorpay UPI / Card Success ──────────────────────── */
@@ -103,18 +121,22 @@ $(function () {
 
   /* ── New Donation Reset ────────────────────────────────────────── */
   $('#newDonationBtn').on('click', function () {
-    donorData = {}; selectedAmt = 5000; selectedMethod = 'Razorpay'; receiptData = {};
+    donorData = {}; selectedAmt = 5000; selectedMethod = 'UPI'; receiptData = {};
     $('#donorForm')[0].reset();
     $('#paymentForm')[0].reset();
     $('.amt-btn').removeClass('selected');
     $('.amt-btn[data-amount="5000"]').addClass('selected');
+    $('.pay-method').removeClass('selected');
+    $('.pay-method[data-method="UPI"]').addClass('selected');
+    $('#upiDetails').show();
+    $('#qrDisplay').hide();
     goToStep(1);
   });
 
 });
 
 /* ════════════════════════════════════════════════════════════════════
-   RAZORPAY TEST MODE HANDLERS
+   RAZORPAY TEST MODE HANDLER WITH EXPLICIT UPI ENABLING
 ═══════════════════════════════════════════════════════════════════ */
 
 function handleRazorpayTestMode(amount, project) {
@@ -142,6 +164,17 @@ function handleRazorpayTestMode(amount, project) {
           order_id: res.data.orderId,
           prefill: { name: donorData.name, email: donorData.email, contact: donorData.mobile },
           theme: { color: '#009975' },
+          config: {
+            display: {
+              blocks: {
+                upi: {
+                  name: 'Pay using UPI / Google Pay / PhonePe',
+                  instruments: [{ method: 'upi' }]
+                }
+              },
+              sequence: ['block.upi', 'block.banks']
+            }
+          },
           handler: function (response) {
             processDonation(amount, project, 'Razorpay');
           }
@@ -201,7 +234,7 @@ function processDonation(amount, project, method) {
       showReceipt(receipt);
     },
     complete: function () {
-      $btn.prop('disabled', false).html('PAY SECURELY WITH RAZORPAY <i class="fas fa-lock ms-2"></i>');
+      $btn.prop('disabled', false).html('DONATE NOW <i class="fas fa-heart ms-2"></i>');
     }
   });
 }
@@ -236,7 +269,7 @@ function buildReceipt(amount, project, method) {
     donation: amount,
     currency: currencyMap[donorData.country] || 'INR',
     project:  'General Fund',
-    paymentMethod: method || 'Razorpay',
+    paymentMethod: method || 'UPI',
     status:   'Payment Received'
   };
 }
