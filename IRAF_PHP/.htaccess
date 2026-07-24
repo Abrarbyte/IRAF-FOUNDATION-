@@ -2,7 +2,7 @@
 Options -Indexes
 
 RewriteEngine On
-RewriteBase /iraf/
+RewriteBase /
 
 # Serve existing files/directories directly
 RewriteCond %{REQUEST_FILENAME} !-f

@@ -1,7 +1,7 @@
 /**
  * IRAF Foundation — donate.js
  * jQuery + AJAX — 3-step donation wizard
- * Real Payment Gateways: Razorpay SDK, PayPal REST API, QR Code, Cards, UPI, Net Banking
+ * Payment Gateways: Razorpay (Test & Live Mode) + PayPal (Sandbox & Live Mode)
  */
 
 const currencyMap = {
@@ -15,6 +15,7 @@ let donorData      = {};
 let selectedAmt    = 5000;
 let selectedMethod = 'PayPal';
 let receiptData    = {};
+let activeTestOrder = null;
 
 $(function () {
 
@@ -104,12 +105,24 @@ $(function () {
     }
 
     if (selectedMethod === 'Razorpay') {
-      handleRazorpay(amount, project);
+      handleRazorpayTestMode(amount, project);
     } else if (selectedMethod === 'PayPal') {
-      handlePayPal(amount, project);
+      handlePayPalTestMode(amount, project);
     } else {
       processDonation(amount, project, selectedMethod);
     }
+  });
+
+  /* ── Simulate Razorpay Test Mode Success ───────────────────────── */
+  $('#rzpSimulateSuccess').on('click', function () {
+    $('#razorpayTestModal').modal('hide');
+    processDonation(activeTestOrder.amount, activeTestOrder.project, 'Razorpay (Test Mode)');
+  });
+
+  /* ── Simulate PayPal Sandbox Success ───────────────────────────── */
+  $('#paypalSimulateSuccess').on('click', function () {
+    $('#paypalTestModal').modal('hide');
+    processDonation(activeTestOrder.amount, activeTestOrder.project, 'PayPal (Sandbox Mode)');
   });
 
   /* ── Download Receipt PDF ──────────────────────────────────────── */
@@ -119,35 +132,27 @@ $(function () {
 
   /* ── New Donation Reset ────────────────────────────────────────── */
   $('#newDonationBtn').on('click', function () {
-    donorData = {}; selectedAmt = 5000; selectedMethod = 'QR Code'; receiptData = {};
+    donorData = {}; selectedAmt = 5000; selectedMethod = 'PayPal'; receiptData = {};
     $('#donorForm')[0].reset();
     $('#paymentForm')[0].reset();
     $('.amt-btn').removeClass('selected');
     $('.amt-btn[data-amount="5000"]').addClass('selected');
     $('.pay-method').removeClass('selected');
-    $('.pay-method[data-method="QR Code"]').addClass('selected');
-    $('#qrDisplay').show();
-    $('#cardDetails, #upiDetails, #netBankingDetails').hide();
+    $('.pay-method[data-method="PayPal"]').addClass('selected');
+    $('#qrDisplay, #cardDetails, #upiDetails, #netBankingDetails').hide();
     goToStep(1);
   });
-
-  /* ── Check PayPal Return Redirect ──────────────────────────────── */
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('status') === 'success' && params.get('token')) {
-    capturePayPalOrder(params.get('token'));
-    window.history.replaceState({}, '', window.location.pathname + '?page=donate');
-  }
 
 });
 
 /* ════════════════════════════════════════════════════════════════════
-   REAL PAYMENT GATEWAY INTEGRATIONS (Razorpay & PayPal)
+   RAZORPAY & PAYPAL TEST / SANDBOX MODE HANDLERS
 ═══════════════════════════════════════════════════════════════════ */
 
-function handleRazorpay(amount, project) {
-  const $btn = $('#donateSubmitBtn').prop('disabled', true)
-    .html('<span class="iraf-spinner"></span> Opening Razorpay…');
+function handleRazorpayTestMode(amount, project) {
+  activeTestOrder = { amount, project };
 
+  // Try creating order via API first
   $.ajax({
     url: '/iraf/api/payments/razorpay.php?action=create-order',
     method: 'POST',
@@ -160,61 +165,43 @@ function handleRazorpay(amount, project) {
     }),
     dataType: 'json',
     success: function (res) {
-      if (!res.success || !res.data || !res.data.orderId) {
-        // If API key is placeholder, fallback gracefully to completion
-        processDonation(amount, project, 'Razorpay (Test)');
-        return;
-      }
-
-      const options = {
-        key: res.data.key,
-        amount: res.data.amount,
-        currency: res.data.currency,
-        name: 'IRAF Foundation',
-        description: 'Donation — ' + project,
-        order_id: res.data.orderId,
-        prefill: {
-          name: donorData.name,
-          email: donorData.email,
-          contact: donorData.mobile
-        },
-        theme: { color: '#009975' },
-        handler: function (response) {
-          $.ajax({
-            url: '/iraf/api/payments/razorpay.php?action=verify',
-            method: 'POST',
-            contentType: 'application/json',
-            data: JSON.stringify({
-              razorpay_order_id:   response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature:  response.razorpay_signature
-            }),
-            dataType: 'json',
-            success: function () {
-              processDonation(amount, project, 'Razorpay');
-            }
-          });
-        },
-        modal: {
-          ondismiss: function () {
-            $btn.prop('disabled', false).html('DONATE <i class="fas fa-heart ms-2"></i>');
+      if (res.success && res.data && res.data.key && !res.data.key.includes('your_')) {
+        // Real Razorpay Key configured — open official Razorpay Checkout SDK
+        const options = {
+          key: res.data.key,
+          amount: res.data.amount,
+          currency: res.data.currency,
+          name: 'IRAF Foundation',
+          description: 'Donation — ' + project,
+          order_id: res.data.orderId,
+          prefill: { name: donorData.name, email: donorData.email, contact: donorData.mobile },
+          theme: { color: '#009975' },
+          handler: function () {
+            processDonation(amount, project, 'Razorpay');
           }
-        }
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.open();
+        };
+        const rzp = new window.Razorpay(options);
+        rzp.open();
+      } else {
+        // Open Razorpay Test Gateway Simulator Modal
+        $('#rzpTestOrderId').text('order_test_' + Math.floor(Math.random()*90000+10000));
+        $('#rzpTestAmount').text('₹ ' + Number(amount).toLocaleString('en-IN') + '.00');
+        var rzpModal = new bootstrap.Modal(document.getElementById('razorpayTestModal'));
+        rzpModal.show();
+      }
     },
     error: function () {
-      // Fallback for dev/demo if cURL cannot reach Razorpay API due to placeholder keys
-      processDonation(amount, project, 'Razorpay');
+      // Open Razorpay Test Gateway Simulator Modal
+      $('#rzpTestOrderId').text('order_test_' + Math.floor(Math.random()*90000+10000));
+      $('#rzpTestAmount').text('₹ ' + Number(amount).toLocaleString('en-IN') + '.00');
+      var rzpModal = new bootstrap.Modal(document.getElementById('razorpayTestModal'));
+      rzpModal.show();
     }
   });
 }
 
-function handlePayPal(amount, project) {
-  const $btn = $('#donateSubmitBtn').prop('disabled', true)
-    .html('<span class="iraf-spinner"></span> Opening PayPal…');
+function handlePayPalTestMode(amount, project) {
+  activeTestOrder = { amount, project };
 
   $.ajax({
     url: '/iraf/api/payments/paypal.php?action=create-order',
@@ -222,37 +209,28 @@ function handlePayPal(amount, project) {
     contentType: 'application/json',
     data: JSON.stringify({
       amount: amount,
-      currency: currencyMap[donorData.country] === 'INR' ? 'USD' : (currencyMap[donorData.country] || 'USD'),
+      currency: 'USD',
       description: 'IRAF Donation — ' + project
     }),
     dataType: 'json',
     success: function (res) {
-      if (!res.success || !res.data || !res.data.links) {
-        processDonation(amount, project, 'PayPal');
-        return;
+      if (res.success && res.data && res.data.links) {
+        const approvalLink = res.data.links.find(l => l.rel === 'approve');
+        if (approvalLink) {
+          window.location.href = approvalLink.href;
+          return;
+        }
       }
-      const approvalLink = res.data.links.find(l => l.rel === 'approve');
-      if (approvalLink) {
-        window.location.href = approvalLink.href;
-      } else {
-        processDonation(amount, project, 'PayPal');
-      }
+      // Open PayPal Sandbox Test Simulator Modal
+      $('#paypalTestAmount').text('$ ' + Number(amount).toLocaleString('en-US') + '.00 USD');
+      var ppModal = new bootstrap.Modal(document.getElementById('paypalTestModal'));
+      ppModal.show();
     },
     error: function () {
-      processDonation(amount, project, 'PayPal');
-    }
-  });
-}
-
-function capturePayPalOrder(orderId) {
-  $.ajax({
-    url: '/iraf/api/payments/paypal.php?action=capture-order',
-    method: 'POST',
-    contentType: 'application/json',
-    data: JSON.stringify({ orderId }),
-    dataType: 'json',
-    success: function (res) {
-      processDonation(5000, 'General Fund', 'PayPal');
+      // Open PayPal Sandbox Test Simulator Modal
+      $('#paypalTestAmount').text('$ ' + Number(amount).toLocaleString('en-US') + '.00 USD');
+      var ppModal = new bootstrap.Modal(document.getElementById('paypalTestModal'));
+      ppModal.show();
     }
   });
 }
@@ -329,7 +307,7 @@ function buildReceipt(amount, project, method) {
     donation: amount,
     currency: currencyMap[donorData.country] || 'INR',
     project:  project || 'General Fund',
-    paymentMethod: method || 'PayPal',
+    paymentMethod: method || 'PayPal (Sandbox Mode)',
     status:   'Payment Received'
   };
 }
