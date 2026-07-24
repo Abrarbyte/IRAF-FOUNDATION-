@@ -1,7 +1,7 @@
 /**
  * IRAF Foundation — donate.js
  * jQuery + AJAX — 3-step donation wizard
- * Payment Gateways: Razorpay (Test & Live Mode) + PayPal (Sandbox & Live Mode)
+ * Payment Gateways: UPI / Google Pay / PhonePe, Razorpay, PayPal, QR Code, Cards, Net Banking
  */
 
 const currencyMap = {
@@ -13,7 +13,7 @@ const currencyMap = {
 
 let donorData      = {};
 let selectedAmt    = 5000;
-let selectedMethod = 'PayPal';
+let selectedMethod = 'UPI';
 let receiptData    = {};
 let activeTestOrder = null;
 
@@ -23,6 +23,9 @@ $(function () {
   if (!$('script[src*="razorpay"]').length) {
     $('<script>').attr('src', 'https://checkout.razorpay.com/v1/checkout.js').appendTo('body');
   }
+
+  // Default: UPI details visible on step 2 load
+  $('#upiDetails').show();
 
   /* ── Amount selection ──────────────────────────────────────────── */
   $(document).on('click', '.amt-btn', function () {
@@ -48,9 +51,9 @@ $(function () {
 
     // Sub-panels
     $('#qrDisplay, #cardDetails, #upiDetails, #netBankingDetails').hide();
+    if (selectedMethod === 'UPI')           $('#upiDetails').fadeIn(200);
     if (selectedMethod === 'QR Code')       $('#qrDisplay').fadeIn(200);
     if (selectedMethod === 'Credit Card' || selectedMethod === 'Debit Card') $('#cardDetails').fadeIn(200);
-    if (selectedMethod === 'UPI')           $('#upiDetails').fadeIn(200);
     if (selectedMethod === 'Net Banking')   $('#netBankingDetails').fadeIn(200);
   });
 
@@ -93,14 +96,10 @@ $(function () {
   $('#donateSubmitBtn').on('click', function () {
     const customVal = parseFloat($('#customAmount').val());
     const amount    = (!isNaN(customVal) && customVal > 0) ? customVal : selectedAmt;
-    const project   = $('#dProject').val();
+    const project   = 'General Fund';
 
     if (!amount || amount <= 0) {
       showAlert('#paymentAlert', 'error', 'Please select or enter a valid donation amount.');
-      return;
-    }
-    if (!project) {
-      showAlert('#paymentAlert', 'error', 'Please select a project to support.');
       return;
     }
 
@@ -116,13 +115,13 @@ $(function () {
   /* ── Simulate Razorpay Test Mode Success ───────────────────────── */
   $('#rzpSimulateSuccess').on('click', function () {
     $('#razorpayTestModal').modal('hide');
-    processDonation(activeTestOrder.amount, activeTestOrder.project, 'Razorpay (Test Mode)');
+    processDonation(activeTestOrder.amount, activeTestOrder.project, 'Razorpay');
   });
 
   /* ── Simulate PayPal Sandbox Success ───────────────────────────── */
   $('#paypalSimulateSuccess').on('click', function () {
     $('#paypalTestModal').modal('hide');
-    processDonation(activeTestOrder.amount, activeTestOrder.project, 'PayPal (Sandbox Mode)');
+    processDonation(activeTestOrder.amount, activeTestOrder.project, 'PayPal (Sandbox)');
   });
 
   /* ── Download Receipt PDF ──────────────────────────────────────── */
@@ -132,14 +131,15 @@ $(function () {
 
   /* ── New Donation Reset ────────────────────────────────────────── */
   $('#newDonationBtn').on('click', function () {
-    donorData = {}; selectedAmt = 5000; selectedMethod = 'PayPal'; receiptData = {};
+    donorData = {}; selectedAmt = 5000; selectedMethod = 'UPI'; receiptData = {};
     $('#donorForm')[0].reset();
     $('#paymentForm')[0].reset();
     $('.amt-btn').removeClass('selected');
     $('.amt-btn[data-amount="5000"]').addClass('selected');
     $('.pay-method').removeClass('selected');
-    $('.pay-method[data-method="PayPal"]').addClass('selected');
-    $('#qrDisplay, #cardDetails, #upiDetails, #netBankingDetails').hide();
+    $('.pay-method[data-method="UPI"]').addClass('selected');
+    $('#upiDetails').show();
+    $('#qrDisplay, #cardDetails, #netBankingDetails').hide();
     goToStep(1);
   });
 
@@ -152,7 +152,6 @@ $(function () {
 function handleRazorpayTestMode(amount, project) {
   activeTestOrder = { amount, project };
 
-  // Try creating order via API first
   $.ajax({
     url: '/iraf/api/payments/razorpay.php?action=create-order',
     method: 'POST',
@@ -161,18 +160,17 @@ function handleRazorpayTestMode(amount, project) {
       amount: amount,
       currency: currencyMap[donorData.country] || 'INR',
       receipt: generateReceiptNumber(),
-      description: 'IRAF Donation — ' + project
+      description: 'IRAF Donation'
     }),
     dataType: 'json',
     success: function (res) {
       if (res.success && res.data && res.data.key && !res.data.key.includes('your_')) {
-        // Real Razorpay Key configured — open official Razorpay Checkout SDK
         const options = {
           key: res.data.key,
           amount: res.data.amount,
           currency: res.data.currency,
           name: 'IRAF Foundation',
-          description: 'Donation — ' + project,
+          description: 'Humanitarian Donation',
           order_id: res.data.orderId,
           prefill: { name: donorData.name, email: donorData.email, contact: donorData.mobile },
           theme: { color: '#009975' },
@@ -183,7 +181,6 @@ function handleRazorpayTestMode(amount, project) {
         const rzp = new window.Razorpay(options);
         rzp.open();
       } else {
-        // Open Razorpay Test Gateway Simulator Modal
         $('#rzpTestOrderId').text('order_test_' + Math.floor(Math.random()*90000+10000));
         $('#rzpTestAmount').text('₹ ' + Number(amount).toLocaleString('en-IN') + '.00');
         var rzpModal = new bootstrap.Modal(document.getElementById('razorpayTestModal'));
@@ -191,7 +188,6 @@ function handleRazorpayTestMode(amount, project) {
       }
     },
     error: function () {
-      // Open Razorpay Test Gateway Simulator Modal
       $('#rzpTestOrderId').text('order_test_' + Math.floor(Math.random()*90000+10000));
       $('#rzpTestAmount').text('₹ ' + Number(amount).toLocaleString('en-IN') + '.00');
       var rzpModal = new bootstrap.Modal(document.getElementById('razorpayTestModal'));
@@ -210,7 +206,7 @@ function handlePayPalTestMode(amount, project) {
     data: JSON.stringify({
       amount: amount,
       currency: 'USD',
-      description: 'IRAF Donation — ' + project
+      description: 'IRAF Donation'
     }),
     dataType: 'json',
     success: function (res) {
@@ -221,13 +217,11 @@ function handlePayPalTestMode(amount, project) {
           return;
         }
       }
-      // Open PayPal Sandbox Test Simulator Modal
       $('#paypalTestAmount').text('$ ' + Number(amount).toLocaleString('en-US') + '.00 USD');
       var ppModal = new bootstrap.Modal(document.getElementById('paypalTestModal'));
       ppModal.show();
     },
     error: function () {
-      // Open PayPal Sandbox Test Simulator Modal
       $('#paypalTestAmount').text('$ ' + Number(amount).toLocaleString('en-US') + '.00 USD');
       var ppModal = new bootstrap.Modal(document.getElementById('paypalTestModal'));
       ppModal.show();
@@ -306,8 +300,8 @@ function buildReceipt(amount, project, method) {
     country:  donorData.country || 'India',
     donation: amount,
     currency: currencyMap[donorData.country] || 'INR',
-    project:  project || 'General Fund',
-    paymentMethod: method || 'PayPal (Sandbox Mode)',
+    project:  'General Fund',
+    paymentMethod: method || 'UPI',
     status:   'Payment Received'
   };
 }
@@ -320,8 +314,7 @@ function showReceipt(r) {
       <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Donor Name</td><td class="py-2">${escHtml(r.name)}</td></tr>
       <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Email</td><td class="py-2">${escHtml(r.email)}</td></tr>
       <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Amount Paid</td><td class="fw-700 py-2" style="color:var(--iraf-green); font-size:1.1rem">${r.donation} ${r.currency}</td></tr>
-      <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Project Supported</td><td class="py-2">${escHtml(r.project)}</td></tr>
-      <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Payment Method</td><td class="py-2"><span class="badge bg-secondary">${r.paymentMethod}</span></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0"><td class="text-muted py-2">Payment Method</td><td class="py-2"><span class="badge bg-success">${r.paymentMethod}</span></td></tr>
       <tr><td class="text-muted py-2">Status</td><td class="py-2"><span class="badge bg-success">${r.status}</span></td></tr>
     </table>`);
   goToStep(3);
@@ -378,6 +371,6 @@ function buildPDF(r) {
   doc.line(20, y, 190, y); y += 8;
   doc.setTextColor(0, 153, 117); row('Amount', r.donation + ' ' + r.currency);
   doc.setTextColor(0, 0, 0);
-  row('Project', r.project); row('Method', r.paymentMethod); row('Status', r.status);
+  row('Method', r.paymentMethod); row('Status', r.status);
   doc.save('IRAF_Receipt_' + r.receiptNumber + '.pdf');
 }

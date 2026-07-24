@@ -64,7 +64,7 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
                 <label class="form-label">Country <span class="text-danger">*</span></label>
                 <select class="form-select" id="dCountry" required>
                   <option value="">Select Country</option>
-                  <option value="India">India</option>
+                  <option value="India" selected>India</option>
                   <option value="USA">United States</option>
                   <option value="UK">United Kingdom</option>
                   <option value="Canada">Canada</option>
@@ -97,18 +97,6 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
             <div id="donorSummary"></div>
           </div>
 
-          <!-- Test Mode Banner Switcher -->
-          <div class="d-flex align-items-center justify-content-between p-3 rounded-3 mb-4" style="background:#e0f2fe; border:1px solid #7dd3fc;">
-            <div class="d-flex align-items-center gap-2">
-              <span class="fs-5">🧪</span>
-              <div>
-                <strong class="d-block text-primary" style="font-size:0.88rem">Gateway Test Mode Enabled</strong>
-                <small class="text-secondary">Simulate real Razorpay &amp; PayPal sandbox payments safely.</small>
-              </div>
-            </div>
-            <span class="badge bg-primary px-3 py-2 rounded-pill">TEST MODE</span>
-          </div>
-
           <h3 class="fw-800 mb-1">Payment Details</h3>
           <p class="text-muted small mb-4">Select an amount and payment method.</p>
 
@@ -129,24 +117,37 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
             <div class="payment-methods mb-3" id="paymentMethods">
               <?php
               $methods = [
-                ['id'=>'Razorpay',    'icon'=>'💳', 'label'=>'Razorpay (Test Mode)'],
+                ['id'=>'UPI',         'icon'=>'📲', 'label'=>'UPI / Google Pay / PhonePe'],
+                ['id'=>'Razorpay',    'icon'=>'💳', 'label'=>'Razorpay'],
                 ['id'=>'PayPal',      'icon'=>'🌐', 'label'=>'PayPal (Sandbox)'],
                 ['id'=>'QR Code',     'icon'=>'📱', 'label'=>'QR Code'],
                 ['id'=>'Credit Card', 'icon'=>'💳', 'label'=>'Credit Card'],
-                ['id'=>'UPI',         'icon'=>'📲', 'label'=>'UPI'],
                 ['id'=>'Net Banking', 'icon'=>'🏦', 'label'=>'Net Banking'],
               ];
               foreach ($methods as $m): ?>
-              <div class="pay-method <?= $m['id'] === 'PayPal' ? 'selected' : '' ?>" data-method="<?= $m['id'] ?>">
+              <div class="pay-method <?= $m['id'] === 'UPI' ? 'selected' : '' ?>" data-method="<?= $m['id'] ?>">
                 <span><?= $m['icon'] ?></span> <?= $m['label'] ?>
               </div>
               <?php endforeach; ?>
             </div>
 
+            <!-- UPI details -->
+            <div id="upiDetails" class="my-3 p-3 rounded-3" style="background:#f8fafc; border:1.5px solid #e2e8f0">
+              <label class="form-label fw-700 text-dark mb-2">Instant UPI Payment</label>
+              <div class="d-flex gap-2 mb-3 flex-wrap">
+                <span class="badge bg-white text-dark border p-2"><i class="fab fa-google-pay text-primary me-1"></i> Google Pay</span>
+                <span class="badge bg-white text-dark border p-2"><i class="fas fa-mobile-alt me-1" style="color:#5f259f"></i> PhonePe</span>
+                <span class="badge bg-white text-dark border p-2"><i class="fas fa-wallet text-info me-1"></i> Paytm</span>
+                <span class="badge bg-white text-dark border p-2"><i class="fas fa-university text-success me-1"></i> BHIM UPI</span>
+              </div>
+              <input type="text" class="form-control" id="upiIdInput" placeholder="Enter UPI ID / VPA (e.g. name@okaxis, mobile@ybl, username@paytm)" value="donor@upi" />
+              <small class="form-text text-muted mt-1 d-block">Enter any valid VPA / UPI ID to process instant payment.</small>
+            </div>
+
             <!-- QR Code display -->
             <div id="qrDisplay" class="text-center my-3" style="display:none">
               <img src="<?= APP_URL ?>/assets/images/payment01.png" alt="QR Code" class="qr-img" />
-              <p class="text-muted small mt-2">Scan with any UPI app to pay</p>
+              <p class="text-muted small mt-2">Scan with any UPI app (Google Pay, PhonePe, Paytm) to pay</p>
             </div>
 
             <!-- Card details -->
@@ -158,11 +159,6 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
               </div>
             </div>
 
-            <!-- UPI details -->
-            <div id="upiDetails" style="display:none">
-              <input type="text" class="form-control" placeholder="Enter UPI ID (e.g. success@razorpay)" value="success@razorpay" />
-            </div>
-
             <!-- Net Banking -->
             <div id="netBankingDetails" style="display:none">
               <div class="row g-3">
@@ -171,21 +167,7 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
               </div>
             </div>
 
-            <!-- Project -->
-            <label class="form-label mt-3">Select Project <span class="text-danger">*</span></label>
-            <select class="form-select mb-4" id="dProject" required>
-              <option value="">Choose a project</option>
-              <option selected>Maternal and Child Health</option>
-              <option>Medical Aid and Relief</option>
-              <option>Vaccination and Prevention</option>
-              <option>Mental Health Support</option>
-              <option>General Fund</option>
-              <option>Emergency Relief</option>
-              <option>Education Support</option>
-              <option>Clean Water Access</option>
-            </select>
-
-            <div class="d-flex gap-3">
+            <div class="d-flex gap-3 mt-4">
               <button type="button" class="btn btn-outline-secondary rounded-pill px-4" id="backToStep1Btn">
                 <i class="fas fa-arrow-left me-2"></i> Back
               </button>
