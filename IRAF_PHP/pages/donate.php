@@ -98,7 +98,7 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
           </div>
 
           <h3 class="fw-800 mb-1">Payment Details</h3>
-          <p class="text-muted small mb-4">Select an amount and payment method.</p>
+          <p class="text-muted small mb-4">Select an amount and proceed to secure checkout.</p>
 
           <div id="paymentAlert" class="iraf-alert mb-3"></div>
 
@@ -113,31 +113,11 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
             <input type="number" class="form-control mb-4" id="customAmount" placeholder="Or enter custom amount" min="1" />
 
             <!-- Payment method -->
-            <label class="form-label">Payment Method</label>
+            <label class="form-label">Payment Gateway</label>
             <div class="payment-methods mb-3" id="paymentMethods">
-              <?php
-              $methods = [
-                ['id'=>'UPI',         'icon'=>'📲', 'label'=>'UPI / Google Pay / PhonePe / Paytm'],
-                ['id'=>'Razorpay',    'icon'=>'💳', 'label'=>'Razorpay'],
-              ];
-              foreach ($methods as $m): ?>
-              <div class="pay-method <?= $m['id'] === 'UPI' ? 'selected' : '' ?>" data-method="<?= $m['id'] ?>">
-                <span><?= $m['icon'] ?></span> <?= $m['label'] ?>
+              <div class="pay-method selected" data-method="Razorpay">
+                <span>💳</span> Razorpay (Cards, UPI, NetBanking, Wallets)
               </div>
-              <?php endforeach; ?>
-            </div>
-
-            <!-- UPI details -->
-            <div id="upiDetails" class="my-3 p-3 rounded-3" style="background:#f8fafc; border:1.5px solid #e2e8f0">
-              <label class="form-label fw-700 text-dark mb-2">Instant UPI Payment</label>
-              <div class="d-flex gap-2 mb-3 flex-wrap">
-                <span class="badge bg-white text-dark border p-2"><i class="fab fa-google-pay text-primary me-1"></i> Google Pay</span>
-                <span class="badge bg-white text-dark border p-2"><i class="fas fa-mobile-alt me-1" style="color:#5f259f"></i> PhonePe</span>
-                <span class="badge bg-white text-dark border p-2"><i class="fas fa-wallet text-info me-1"></i> Paytm</span>
-                <span class="badge bg-white text-dark border p-2"><i class="fas fa-university text-success me-1"></i> BHIM UPI</span>
-              </div>
-              <input type="text" class="form-control" id="upiIdInput" placeholder="Enter UPI ID / VPA (e.g. name@okaxis, mobile@ybl, username@paytm)" value="donor@upi" />
-              <small class="form-text text-muted mt-1 d-block">Enter any valid VPA / UPI ID to process instant payment.</small>
             </div>
 
             <div class="d-flex gap-3 mt-4">
@@ -145,7 +125,7 @@ $extraJS   = '<script src="' . APP_URL . '/assets/js/donate.js"></script>';
                 <i class="fas fa-arrow-left me-2"></i> Back
               </button>
               <button type="button" class="btn-iraf btn flex-fill" id="donateSubmitBtn">
-                DONATE <i class="fas fa-heart ms-2"></i>
+                PAY SECURELY WITH RAZORPAY <i class="fas fa-lock ms-2"></i>
               </button>
             </div>
           </form>
